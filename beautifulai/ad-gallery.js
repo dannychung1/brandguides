@@ -137,10 +137,10 @@
       ['setting','Setting',Object.keys(AD.SETTINGS),'Professional Product','select'],
       ['layout','Scene',Object.keys(AD.LAYOUTS),'Presentation','select'],
       ['ground','Background',Object.keys(AD.GROUNDS),'Product Presentation'],
-      ['style','Moment',['Candid','Portrait','Detail','Video call'],'Professional'],
+      ['style','Moment',['Candid','Portrait','Detail'],'Professional'],
       ['shot','Framing',Object.keys(AD.SHOTS),'Professional','frame'],
       ['pshot','Framing',Object.keys(AD.PSHOTS),'Product','frame'],
-      ['prop','Props',['Prop','No prop','Laptop to chest','Laptop at side'],'Professional'],
+      ['prop','Props',['Auto','None'].concat((AD.PROPS||[]).map(function(p){return p[1]})),'Professional','select',(AD.PROPS||[]).reduce(function(m,p){m[p[1]]=p[0];return m},{})],
       ['light','Light',['Mixed','Sun','Soft','Backlit','Low-key'],'Professional Product'],
       ['wear','Wardrobe',['Brand color','Neutral'],'Professional Product'],
       ['float','Floating slides?',['No','Slides'],'Professional'],
@@ -190,7 +190,8 @@
       var wrap=el('div','bd-dd'),_w=wrap.setAttribute('data-tip','Pick the same option again to shuffle the details'),btn=el('button','bd-dd-btn'),list=el('ul','bd-dd-list'),api={el:wrap},cur=null,act=-1;
       btn.type='button';btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-label',fd[1]);
       list.setAttribute('role','listbox');list.hidden=true;list.tabIndex=-1;
-      var items=fd[2].map(function(v,i){var li=el('li','bd-dd-opt',esc(lab(fd[0],v)));li.setAttribute('role','option');li.dataset.v=v;
+      var lastG=null;
+      var items=fd[2].map(function(v,i){var g=fd[5]&&fd[5][v];if(g&&g!==lastG){var gh=el('li','bd-dd-grp',esc(g));gh.setAttribute('role','presentation');list.appendChild(gh);lastG=g}var li=el('li','bd-dd-opt',esc(lab(fd[0],v)));li.setAttribute('role','option');li.dataset.v=v;
         li.addEventListener('mousedown',function(e){e.preventDefault()});
         li.addEventListener('click',function(){pick(i)});
         li.addEventListener('mousemove',function(){hi(i)});list.appendChild(li);return li});
