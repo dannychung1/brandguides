@@ -114,18 +114,16 @@
   /* each hue carries the warm, natural colors that pair with it for the rest of the outfit */
   var PAIRS={a:['cream','camel','khaki','charcoal','oatmeal'],n:['cream','camel','white','stone','tan'],r:['oatmeal','warm grey','olive','cream','camel'],m:['denim blue','cream','olive','stone','charcoal']};
   var RAMPS=[
-    ['faded azure, like well-washed chambray','#5C9DBA','a',['chambray shirt','oxford-cloth shirt','crisp poplin shirt','fine-gauge knit polo']],
+    ['faded azure, like well-washed chambray','#7FA6B8','a',['chambray shirt','oxford-cloth shirt','crisp poplin shirt','fine-gauge knit polo']],
     ['deep azure denim, broken in','#2E5A6B','a',['denim jacket','wool crewneck','corduroy overshirt','unstructured wool-blend blazer']],
     ['soft greyed azure','#CCDEE6','a',['knit sweater','linen shirt','fine merino crewneck','washed-silk shirt']],
     ['darkest navy that reads near-black','#002533','n',['wool blazer','crewneck sweater','fine merino turtleneck','unstructured wool-blend blazer']],
-    ['dusty raspberry wool','#8F4565','r',['wool blazer','knit sweater','fine merino crewneck','suede jacket']],
+    ['deep, muted plum-raspberry','#6E3B52','r',['wool blazer','knit sweater','fine merino crewneck','suede jacket']],
     ['muted magenta wine','#57293E','r',['ribbed knit sweater','velvet blazer','leather jacket','fine merino turtleneck']],
     ['soft greyed rose','#E4CDD7','r',['linen shirt','silk shirt','fine-gauge knit polo']],
-    ['washed ochre','#A9733C','m',['canvas jacket','suede jacket','fine merino turtleneck']],
     ['dusty azure blue, softened','#7FB4CC','a',['fine merino crewneck','poplin shirt','knit cardigan']],
     ['deep, inky azure','#1D5670','a',['wool blazer','fine merino turtleneck','suede jacket']],
-    ['muted brand magenta, dusty and deep','#9C3E68','r',['fine merino crewneck','washed-silk shirt','wool-blend overshirt']],
-    ['soft greyed magenta-pink','#C890AA','r',['knit cardigan','poplin shirt','fine-gauge knit polo']]
+    ['pale greyed magenta-pink','#D7B4C4','r',['knit cardigan','poplin shirt','fine-gauge knit polo']]
   ];
   var NEUTRAL=[['charcoal wool blazer','oatmeal fine-knit crewneck'],['camel wool coat','cream merino turtleneck'],['soft black fine-merino crewneck','charcoal wool trousers'],['grey flannel blazer','white crewneck tee'],['oatmeal chunky-knit cardigan','charcoal trousers'],['dark olive wool overshirt','cream knit']];
   function wardrobeLine(sel,sleeve){if(sel.wear==='Neutral'){var nu=keep('neutral',function(){return one(NEUTRAL)});if(!NEUTRAL.some(function(x){return x[0]===nu[0]})){nu=one(NEUTRAL);R.neutral=nu}var w=sleeve?'the sleeve of '+(/^[aeiou]/.test(nu[0])?'an ':'a ')+nu[0]:(/^[aeiou]/.test(nu[0])?'an ':'a ')+nu[0]+' over '+(/^[aeiou]/.test(nu[1])?'an ':'a ')+nu[1];return 'Wardrobe: '+v('neutral',w)+', in quiet neutrals (charcoal, oatmeal, camel, cream, soft black), no brand color and never a bright color, worn the way real clothes are: sophisticated but lived in, its material shown with true fidelity (the knit of merino, the weave of wool, the nap of flannel); '+v('sil',silFor(sel))+'; knits drape and soften with the body; any wrinkles come only from movement, at the elbow, the inside of the arm and the waist; never fold lines, packaging creases or a pressed grid; contemporary workwear that fits who they are, never sloppy, athletic or logoed'}var r=keep('ramp',function(){return one(RAMPS)}),gs=r[3];if(r[2]==='r'&&sel.gender==='Male'){var nj=gs.filter(function(x){return !/blazer|jacket|overshirt|cardigan/.test(x)});if(nj.length)gs=nj}var g=keep('garment',function(){return one(gs)});if(gs.indexOf(g)<0){g=one(gs);R.garment=g}var pr=keep('pair',function(){return pickN(PAIRS[r[2]],2)});if(pr.some(function(x){return PAIRS[r[2]].indexOf(x)<0})){pr=pickN(PAIRS[r[2]],2);R.pair=pr}
@@ -139,7 +137,7 @@
   function lightType(sel,row){var want=sel.light&&sel.light!=='Mixed'?sel.light:null;if(want)return want;return keep('ltype',function(){return one(row.types)})}
   /* the grade follows the light: warm for sun, backlight, low-key and the ends of the day; neutral-cool for soft or bright midday daylight */
   var LIGHTCTX=null,CURTAG=null;
-  var LOOK_COOL=LOOK.replace('natural grade with warm highlights, skin in its own true color; neutral midtones and neutral shadows, never blue','natural, neutral daylight grade, clean and airy: cool-neutral whites and highlights, true, healthy skin tones, neutral midtones and shadows, never blue, gray or sterile');
+  var LOOK_COOL=LOOK.replace('natural grade with warm highlights, skin in its own true color; neutral midtones and neutral shadows, never blue','natural, neutral daylight grade, clean and airy: neutral whites, true, healthy skin tones, neutral midtones and shadows, never blue, gray or sterile');
   function gradeLook(){if(!LIGHTCTX)return LOOK;var t=LIGHTCTX.t,h=parseInt(LIGHTCTX.time,10),pm=/p\.m\./.test(LIGHTCTX.time||'');if(pm&&h<12)h+=12;if(t==='Soft')return h>=8&&h<17?LOOK_COOL:LOOK;if(t==='Sun'||t==='Backlit'||t==='Low-key')return LOOK;return h>=11&&h<=15?LOOK_COOL:LOOK}
   function lightLine(sel,row,opt){opt=opt||{};var t=lightType(sel,row);if(t==='Soft'&&row&&/sun/.test(row.light||''))row=Object.assign({},row,{light:row.light.replace(' with warm patches of low sun','').replace('low late-afternoon sun, clear rather than golden','soft late-afternoon daylight, no direct sun').replace('hard midday sun','bright, open midday daylight')});LIGHTCTX={t:t,time:row&&row.time};t=t,face=opt.hands?'the hands are the brightest skin in the frame':'the face is the brightest skin in the frame';
     /* a named key light from one side, so the face is lit and the shoulder rims, never flat */
@@ -466,26 +464,27 @@
     var mo=cl(L.Moment).filter(function(c){return !/setting tells|nothing in their hands|^at ease in their own space/.test(c)});
     if(mo.length)out.push(cap(end(mo.join(', '))));
     var gz=cl(L.Gaze);if(gz.length)out.push('Eyes: '+end(gz.join(', ').replace(/^eyes /,'')));
-    var w=(L.Wardrobe||'').replace(/\ban? (charcoal (?:wool )?trousers)/g,'$1'),piece=w.split(', worn the way')[0].split(', in quiet neutrals')[0].replace(/, the same hue as our brand color/,''),rest=(w.match(/the rest of the outfit in ([^,;]+)/)||[])[1],fit=(w.match(/; (tailored and well fitted|a relaxed, easy fit|an oversized, fashion-forward silhouette with a clean drape)/)||[])[1],neu=/in quiet neutrals/.test(w);
+    var brand=/same hue as our brand color/.test(L.Wardrobe||''),w=(L.Wardrobe||'').replace(/\ban? (charcoal (?:wool )?trousers)/g,'$1'),piece=w.split(', worn the way')[0].split(', in quiet neutrals')[0].replace(/, the same hue as our brand color/,''),rest=(w.match(/the rest of the outfit in ([^,;]+)/)||[])[1],fit=(w.match(/; (tailored and well fitted|a relaxed, easy fit|an oversized, fashion-forward silhouette with a clean drape)/)||[])[1],neu=/in quiet neutrals/.test(w);
     var cast=(L.Cast||'').replace(/^a real person, never a model;\s*/,''),cp=cast.split('; '),marks=cp.length>1&&/barely noticeable/.test(cp[0])?cp.shift().replace(/, barely noticeable/,''):'',sty=cp.join('; ').replace(/, shown as part of their day/,', simply part of their day');
     if(detail&&/^Home/.test(sel.setting||''))piece=piece.replace(/(camel|charcoal) wool coat/,'$1 merino sweater');
-    if(detail)out.push('They wear '+piece+(rest?', with '+rest:'')+(sty?'; '+sty:'')+(marks?'; '+marks:'')+'.');
-    else out.push('They wear '+piece+(neu?' in quiet neutrals':'')+(rest?', with '+rest:'')+(fit?', '+fit:'')+', real fabric, lived in, no logos'+(sty?'; '+sty:'')+(marks?'; '+marks+', barely noticeable':'')+'.');
+    if(detail)out.push('They wear '+piece+(brand?', a quiet, muted tint of our brand color':'')+(rest?', with '+rest:'')+(sty?'; '+sty:'')+(marks?'; '+marks:'')+'.');
+    else out.push('They wear '+piece+(neu?' in quiet neutrals':'')+(brand?', a quiet, muted tint of our brand color, never bright':'')+(rest?', with '+rest:'')+(fit?', '+fit:'')+', real fabric, lived in, no logos'+(sty?'; '+sty:'')+(marks?'; '+marks+', barely noticeable':'')+'.');
+    if(!detail)out.push('A real person with an ordinary, characterful face, never a model; their true skin tone and undertones, deep skin keeping its texture and richness in shadow; their natural hair texture.');
     var pr=L.Prop||'';if(pr&&!/^(none|only|nothing)/.test(pr))out.push('Also in frame, secondary: '+end(pr.split('; it tells')[0]));
     var cu=L.Cup||'';if(cu&&!/^no /.test(cu))out.push(cap(end(cu.replace(/; at most 1/,''))));
     if(view)out.push(cap(end(view.replace('never a skyline','not a skyline'))));
     var li=cl(L.Light).filter(function(c){return !/^their face turned toward it$|brightest skin|catchlight|screen adds|falls a stop darker|^a window glows behind them/.test(c)}),seen={};li=li.filter(function(c){var k=c.slice(0,24);if(seen[k])return false;seen[k]=1;return true});
     li.push(detail?'the hands are the brightest thing in the frame':'their face is the brightest thing in the frame');if(!/deep, rich shadow/.test(L.Light||''))li.push('the room a stop darker around them');
     if(detail)li=li.map(function(c){return c.replace(' lifts the face',' lifts the hands')});
-    var look=/cool-neutral/.test(L.Look||'')?'clean, cool-neutral daylight color':'natural color with warm highlights';
+    var look=/daylight grade/.test(L.Look||'')?'natural, neutral daylight color':'natural, warm-neutral color';
     var fr=(L.Frame||'').split('; open space on one side')[0],frc=cl(fr);
-    var copy=sel.copy&&sel.copy!=='None'?keep('cside',function(){return one(['left','right'])}):'';
+    var copy=sel.copy&&sel.copy!=='None';
     var must=[];var sc=L.Screen||'';if(sc)must.push(sc.replace(/, ready for a screenshot in post/,', ready for a screenshot').replace(/, never in use$/,''));
     if(/laptop/.test(t))must.push('any laptop is a real one, its lid, hinge and screen intact, the lid plain');
     if(nf)must.push('no face in frame');
     must.push('no readable text, signs, door plates or logos anywhere, including on laptop lids; no paper, notebooks, cans or bottles'+(portrait?'; no phone in use':'; no phone in a hand'));
-    var B=[out.join(' '),'Light: '+end(li.join('; '))+' '+cap(look)+'.','Camera: '+end(frc.join(', '))+' Full-frame camera at f/2 to f/2.8, ISO 800, fine grain, straight out of camera, no retouching.'];
-    if(copy)B.push('Copy space: the '+copy+' third of the frame stays dark, plain and quiet for a headline; they sit in the other two thirds.');
+    var B=[out.join(' '),'Light: '+end(li.join('; '))+' '+cap(look)+'.','Camera: '+end(frc.join(', '))+' Leave a little room around them on every side, so the frame crops cleanly to 16:9 and 4:5. Full-frame camera at f/2 to f/2.8, ISO 800, fine grain, straight out of camera, no retouching.'];
+    if(copy)B.push('Copy space: the room around them falls to darker, quiet tones, deep and low in contrast, with no bright windows or lamps behind them, so white type can sit beside them; the light stays on them.');
     B.push('Must hold: '+end(must.join('; ')));
     B.push('Feel: a real person on an ordinary workday, photographed by a lifestyle photographer who waits for the genuine moment: honest, warm, a little imperfect.');
     return B.join('\n')}
