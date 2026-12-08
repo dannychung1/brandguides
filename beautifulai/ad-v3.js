@@ -136,7 +136,11 @@
   /* ── light (section 2) ── */
   var TYPE_LINE={'Low-key':'low-key and cinematic, a soft glint of the key on the nearest surfaces',Sun:'hard-edged patches of sun across the table, floor and hands',Soft:'soft, even window light with one warm patch of sun near the hands; a little warm bounce lifts the face',Backlit:'a window glows behind them and rims their hair and shoulders without blowing out; a little warm bounce lifts the face'};
   function lightType(sel,row){var want=sel.light&&sel.light!=='Mixed'?sel.light:null;if(want)return want;return keep('ltype',function(){return one(row.types)})}
-  function lightLine(sel,row,opt){opt=opt||{};var t=lightType(sel,row),face=opt.hands?'the hands are the brightest skin in the frame':'the face is the brightest skin in the frame';
+  /* the grade follows the light: warm for sun, backlight, low-key and the ends of the day; neutral-cool for soft or bright midday daylight */
+  var LIGHTCTX=null;
+  var LOOK_COOL=LOOK.replace('natural grade with warm highlights and warm, glowing skin; neutral midtones and neutral shadows, never blue','natural, neutral daylight grade, clean and airy: cool-neutral whites and highlights, true, healthy skin tones, neutral midtones and shadows, never blue, gray or sterile');
+  function gradeLook(){if(!LIGHTCTX)return LOOK;var t=LIGHTCTX.t,h=parseInt(LIGHTCTX.time,10),pm=/p\.m\./.test(LIGHTCTX.time||'');if(pm&&h<12)h+=12;if(t==='Soft')return LOOK_COOL;if(t==='Sun'||t==='Backlit'||t==='Low-key')return LOOK;return h>=11&&h<=15?LOOK_COOL:LOOK}
+  function lightLine(sel,row,opt){opt=opt||{};var t=lightType(sel,row);LIGHTCTX={t:t,time:row&&row.time};t=t,face=opt.hands?'the hands are the brightest skin in the frame':'the face is the brightest skin in the frame';
     /* a named key light from one side, so the face is lit and the shoulder rims, never flat */
     var lk=t==='Low-key';var key=opt.hands?'':opt.key?opt.key:opt.el?'warm light from one side and a little in front is the key light, raking across the face and near shoulder, with a soft rim from a warm downlight overhead; their face turned toward it':lk?'a single warm key light from one side and a little in front, raking across the face and near shoulder, almost no fill; their face turned toward it':(row.dim?'a warm lamp to one side and a little in front is the key light, lighting the near side of the face; the window behind adds a soft rim along the far shoulder and hair':t==='Backlit'?'a window behind rims their hair and far shoulder; a second window or a lamp to one side and a little in front is the key light on the face, so the face is never left in shadow':t==='Sun'?'a shaft of sun from a window to one side and a little in front is the key light, falling across the face and near shoulder, with a soft rim along the far shoulder; their face turned toward it':'a large window to one side and a little in front is the key light, wrapping the face, with a soft rim along the far shoulder; their face turned toward it');
     var s='Light: '+(lk&&!row.dim?'a dim, quiet interior':v('time',row.light))+(key?'; '+key:'')+'; it lands on the person and on what they’re working on ('+(opt.what||'hands, laptop, the person they’re talking to')+'); '+face+', clearly lit, never in the dark'+(opt.hands||opt.key?'':'; a small, natural catchlight from the key light in both eyes')+(lk?'; everything beyond the light falls 2 to 3 stops into deep, rich shadow, the room barely there, never murky or crushed':'; the room falls a stop darker around them, never gloomy')+'; warm where the sun or a lamp lands, neutral everywhere else, never an orange or golden cast; '+v('ltype',lk?TYPE_LINE[t]:opt.el?'the walls and steel around them falling into warm shadow, a soft glint on the metal':row.dim&&t!=='Backlit'?'warm pools of lamplight across the table and hands, the windows cool':opt.hands&&t==='Backlit'?'a window glows behind and rims the hands and the edge of the laptop without blowing out':TYPE_LINE[t]);
@@ -146,7 +150,7 @@
   /* ── choosing a time that fits the setting and light chips, then a place and a pose ── */
   function rowFor(sel,desk){var st=sel.setting||'Office',pl0=PLACES[st]||PLACES.Office;
     var cp=propNamed(sel.prop),carry=!!(cp&&cp.lap)&&!desk;var dre=desk==='portrait'?/^(w|pr)$/:/^(w|pr|el)$/;if(desk&&!pl0.some(function(x){return !dre.test(x[0])}))pl0=PLACES.Office;
-    function placesFor(r){var p=pl0.filter(function(x){return r.tags.indexOf(x[0])>-1&&(!desk||!dre.test(x[0]))});if(carry){var c=p.filter(function(x){return /^(w|el|st|le)$/.test(x[0])});if(c.length)p=c}return p}
+    function placesFor(r){var p=pl0.filter(function(x){return r.tags.indexOf(x[0])>-1&&(!desk||!dre.test(x[0]))});if(sel._pref){var q=p.filter(function(x){return x[0]===sel._pref});if(q.length)p=q}else if(sel._nopr){var q2=p.filter(function(x){return x[0]!=='pr'});if(q2.length)p=q2}if(carry){var c=p.filter(function(x){return /^(w|el|st|le)$/.test(x[0])});if(c.length)p=c}return p}
     var fits=TIMES.filter(function(r){return r.sets.indexOf(st)>-1&&placesFor(r).length});if(!fits.length)fits=TIMES.filter(function(r){return placesFor(r).length});if(!fits.length)fits=TIMES.slice();
     if(sel.light&&sel.light!=='Mixed'){var m=fits.filter(function(r){return r.types.indexOf(sel.light)>-1});if(m.length)fits=m}
     if(sel.shot==='Two-shot'){var c=fits.filter(function(r){return !r.screen});if(c.length)fits=c}
@@ -169,7 +173,9 @@
   var KINETIC='immersed and intimate: the camera inside the moment, close enough to reach out and shake their hand';
   /* presenting rooms get their own camera positions, each one complete on its own */
   var PR_CAM=['from behind the seated room, the backs of 2 colleagues soft in the foreground','from a camera mounted high in the back corner near the ceiling, looking steeply down the length of the table at them','from low near the end of the table, looking up a little, giving them stature and a sense of grandness','from beside the table at seated height, '+KINETIC,'from eye level across the table, between two colleagues’ shoulders'];
-  function angle(sel,row,tag){var a=ANGLES.concat([KINETIC,KINETIC]);if(sel.shot!=='Two-shot'&&!row.company)a.splice(2,1);if(sel.style==='Portrait')a=[ANGLES[0],GRAND];if(tag==='w'&&sel.shot==='Close-up')a=[ANGLES[0],GRAND];if(sel.shot==='Wide shot')a=a.filter(function(x){return x!==KINETIC&&!/tight crop/.test(x)});if(tag==='w')a=a.filter(function(x){return !/table height|tabletop|laptop edge|foreground object/.test(x)});if(tag==='el')a=[ANGLES[0],GRAND,'from just outside the open doors, looking in at them'];if(tag==='pr')a=PR_CAM;var g=keep('angle',function(){return one(a)});if(a.indexOf(g)<0){g=one(a);R.angle=g}return g}
+  function angle(sel,row,tag){var a=ANGLES.concat([KINETIC,KINETIC]);if(sel.shot!=='Two-shot'&&!row.company)a.splice(2,1);if(sel.style==='Portrait')a=[ANGLES[0],GRAND];if(tag==='w'&&sel.shot==='Close-up')a=[ANGLES[0],GRAND];if(sel.shot==='Wide shot')a=a.filter(function(x){return x!==KINETIC&&!/tight crop/.test(x)});if(tag==='w')a=a.filter(function(x){return !/table height|tabletop|laptop edge|foreground object/.test(x)});if(tag==='el')a=[ANGLES[0],GRAND,'from just outside the open doors, looking in at them'];if(tag==='pr')a=PR_CAM;if(sel.style!=='Portrait'&&tag!=='pr'&&tag!=='el'&&!(tag==='w'&&sel.shot==='Close-up')){var dp=depthPool(sel,tag),ph=dp.map(function(x){return x[1]}),solo=sel.shot!=='Two-shot'&&!row.company;if(solo)dp=dp.map(function(x){return x[0]==='shoulder'?['big',DEPTH[2][1],x[2]]:x});
+      var g2=keep('angle',function(){var f=dp.filter(function(x){return x[0]!==LASTDEPTH});var pk=wpick(f.map(function(x){return [x[0],x[2]]}));LASTDEPTH=pk;for(var i=0;i<dp.length;i++)if(dp[i][0]===pk)return dp[i][1]});if(dp.map(function(x){return x[1]}).indexOf(g2)<0){var pk2=wpick(dp.map(function(x){return [x[0],x[2]]}));for(var j=0;j<dp.length;j++)if(dp[j][0]===pk2)g2=dp[j][1];R.angle=g2}return g2}
+    var g=keep('angle',function(){return one(a)});if(a.indexOf(g)<0){g=one(a);R.angle=g}return g}
   function copyBit(sel,gfx){if(!sel.copy||sel.copy==='None')return '';if(gfx)return '; clear, empty space on one side for a headline';
     return '; open space on one side for a headline in white type: on that side the background falls soft, mid-to-dark and low in contrast, deep and neutral, any lived-in objects there out of focus, with no window, lamp or bright highlight behind it; only that side darkens, the light on the person and the rest of the room stay as they are'}
 
@@ -190,13 +196,15 @@
     if(sel.style==='Video call')return videoCall(sel);
     var cp0=propNamed(sel.prop);
     if((sel.style||'Candid')==='Candid'&&/^(Office|Home office|Home|Hotel|Coworking)$/.test(sel.setting||'Office')&&sel.shot!=='Two-shot'&&!(sel.float&&sel.float!=='No')&&!(cp0&&cp0.lap)&&keep('vc',function(){return Math.random()<1/6}))return videoCall(sel);
-    var style=sel.style||'Candid',f=rowFor(sel,style==='Detail'?true:style==='Portrait'?'portrait':false),row=f.row,L=[];
+    var style=sel.style||'Candid',MO=momentFor(sel,{detail:style==='Detail'}),dsk=style==='Detail'?true:style==='Portrait'?'portrait':false;
+    var f=rowFor(Object.assign({},sel,MO&&!dsk?(MO.p?{_pref:'pr'}:MO.o?{_pref:'w'}:{_nopr:1}):{}),dsk),row=f.row,L=[];if(MO&&!MO.d)f.win=MO.w;
     if(style==='Portrait'){var pp=/^(st|le|el)$/.test(f.tag)?PPOSE.stand:PPOSE.sit,pq=keep('ppose',function(){return one(pp)});if(pp.indexOf(pq)<0){pq=one(pp);R.ppose=pq}f.pose=v('ppose',pq)}
     if(style==='Detail'){
-      var d=keep('detail',function(){return one(DETAILS)}),open=!/closed|lid down/.test(d);
+      var d=MO?MO.w:keep('detail',function(){return one(DETAILS)});if(!MO&&DETAILS.indexOf(d)<0){d=one(DETAILS);R.detail=d}var open=!/closed|closing|lid down/.test(d);
       L.push('Photo: an editorial detail photograph of a professional’s hands just after a little win at work, the light landing on the hands and the laptop; candid, settled-in and quietly successful, buoyed by optimism; a real, unretouched moment');
-      L.push('Subject: the hands of a '+who(sel)+', '+v('place',f.place)+', at '+v('time',row.time)+'; no face in frame');
-      L.push('Moment: '+v('detail',d)+', right after '+v('win',f.win)+'; the hands settling, the work done;'+STOCK);
+      L.push('Subject: the hands of a '+who(sel)+', '+v('place',f.place)+', '+tierFeel(MO)+', at '+v('time',row.time)+'; no face in frame');
+      L.push(MO?'Moment: '+v('mom',d)+'; the hands mid-moment, natural and unposed;'+STOCK:'Moment: '+v('detail',d)+', right after '+v('win',f.win)+'; the hands settling, the work done;'+STOCK);
+      var DP=/\b(mug|cup|glass|drink|tumbler)\b/.test(d)?null:momentProp(MO,'s');if(DP&&!DP.lap)L.push(propLine(DP));
       L.push(lightLine(sel,row,{hands:true,what:'hands and laptop'}));
       L.push('Frame: '+v('lens',sel.shot==='Close-up'?'85mm, close on the hands':'50mm, the hands and the laptop')+', '+v('angle',keep('angleD',function(){return one(['from just above the table edge','from eye level across the table','at a low angle along the tabletop'])}))+(open?'; the laptop’s keyboard and trackpad fill the lower half of the frame, the keys a touch soft in a natural depth of field, never tilt-shift or miniature-looking':'; the closed laptop fills the lower half of the frame')+copyBit(sel));
       L.push(wardrobeLine(sel,true));
@@ -204,12 +212,13 @@
       L.push(open?'Screen: the laptop screen faces away from the camera or sits out of frame':'Screen: the laptop is closed');
       return L;
     }
-    var P=propFor(sel,f.tag),carry=P&&P.lap?P.t:'';
+    var P=MO?momentProp(MO,f.tag):propFor(sel,f.tag),carry=P&&P.lap?P.t:'';
     if(carry){if(/laptop|tablet|phone|device/.test(f.pose))f.pose=f.tag==='w'?'mid-stride, unhurried':'standing, weight on one leg, at ease';f.pose+=', '+v('carry',carry)}
     var portrait=style==='Portrait',solo=sel.shot!=='Two-shot'&&!row.company,fl=sel.float&&sel.float!=='No';
     L.push(portrait?'Photo: an editorial portrait of a professional in their element, the light landing on them; comfortably confident and quietly successful, buoyed by optimism; a real, unretouched moment':'Photo: a candid editorial photograph of a professional’s little win at work, the light landing on them and their idea; candid, settled-in, in flow and quietly successful, buoyed by optimism; a real, unretouched moment');
     var place=f.place;if(!solo&&!/colleague/.test(place+f.pose))place+=', a colleague beside them, mid-reaction and unposed';if(solo&&sel.shot==='Wide shot'&&keep('group',function(){return Math.random()<0.4})&&!/^(w|pr)$/.test(f.tag))place+=', 2 colleagues working around them';if(f.tag==='pr'&&!/colleagues/.test(place))place+=', colleagues seated around the table';
-    L.push('Subject: a '+who(sel)+', '+v('place',place)+', '+(portrait?f.pose:v('pose',f.pose))+', at '+v('time',row.time));
+    if(MO&&MO.c&&solo&&!portrait&&!/colleague/.test(place+f.pose))place+=', talking it through with 1 colleague beside or across from them, the colleague softer and secondary';
+    L.push('Subject: a '+who(sel)+', '+v('place',place)+', '+tierFeel(MO)+', '+(portrait?f.pose:v('pose',f.pose))+', at '+v('time',row.time));
     var BODYS=/^(w|el)$/.test(f.tag)?BODY.filter(function(x){return !/settled|resting on the laptop/.test(x)}):BODY;var body=keep('body',function(){return one(BODYS)});if(BODYS.indexOf(body)<0){body=one(BODYS);R.body=body}
     if(portrait)L.push(portraitMoment(f));
     else if(f.tag==='el'){body=keep('bodyB',function(){return one(BODY_BEFORE)});L.push('Moment: just before '+v('win',f.win)+', a held breath before the doors open: composed, sure and quietly confident, unaware of the camera, never a smile for the camera; '+v('bodyB',body)+';'+STOCK)}
@@ -230,7 +239,7 @@
   }
   function videoCall(sel){
     if(!('time' in R))R.time=one(['2:00','2:00','2:00','9:00','4:45','6:15']);
-    var f=rowFor(sel,true),row=f.row,L=[];
+    var VM=momentFor(sel,{video:true}),f=rowFor(sel,true),row=f.row,L=[];if(VM)f.win=VM.w;
     L.push('Photo: a candid editorial photograph from the point of view of their laptop\u2019s webcam: a professional on a video call, in a little win, the light landing on them; close and intimate, buoyed by optimism; a real, unretouched moment');
     L.push('Subject: a '+who(sel)+', '+v('place',f.place.replace(/, on a video call$/,''))+', on a video call, at '+v('time',row.time));
     /* each pose: [what they do, where they look, talk or listen]; listening poses never land on the peak */
@@ -252,7 +261,7 @@
     var VCG=VCP.map(function(x){return x[0]});
     var VCW=['the client asks to see that slide again','the pitch on the call wins the room','the toughest question on the call gets the best answer','the decision-maker unmutes to say yes','every face on the call is nodding','the room on the other end leans in'];
     var g=keep('vcg',function(){return one(VCG)});if(VCG.indexOf(g)<0){g=one(VCG);R.vcg=g}
-    var vw=keep('vcw',function(){return Math.random()<0.5?one(VCW):''}),win=vw||f.win;
+    var vw=VM?'':keep('vcw',function(){return Math.random()<0.5?one(VCW):''}),win=vw||f.win;
     var gp=VCP[VCG.indexOf(g)],vopt=gp[2]==='t'?['before','peak','peak','after']:['before','after'],vph=keep('vcph',function(){return one(vopt)});if(vopt.indexOf(vph)<0){vph=one(vopt);R.vcph=vph}var VT=PHASE[vph];
     L.push('Moment: '+VT.lead+v(vw?'vcw':'win',win)+VT.tail+'; '+v('vcg',g)+';'+STOCK+', no both hands raised toward the camera');
     L.push('Gaze: '+gp[1]+', as if into the faces on the call'+(gp[2]==='l'?'; warm and open, a hint of a smile, clearly on their side; never skeptical, bored, stern or impatient':'')+'; never posed');
@@ -260,12 +269,13 @@
     L.push('Frame: '+v('lens',keep('vcLens',function(){return one(['35mm from the laptop\u2019s webcam, just below eye level','35mm from the laptop\u2019s webcam, a touch low, looking up a little, giving them quiet stature'])}))+'; the soft top edge of the laptop screen in the lower frame'+copyBit(sel));
     var hp=keep('vcHead',function(){return Math.random()<1/10});
     L.push(wardrobeLine(sel));L.push(castLine(sel)+(hp?'; slim wireless headphones on, quiet and secondary':''));L.push(SKIN);L.push(HAIR);
-    var VP=propFor(sel,'s');L.push(VP&&!VP.lap?propLine(VP):'Prop: none; only the laptop');
+    var VP=VM?momentProp(VM,'s'):propFor(sel,'s');L.push(VP&&!VP.lap?propLine(VP):'Prop: none; only the laptop');
     L.push('Screen: the camera is the laptop; no screen faces the camera');
     return L;
   }
   var CUPS=['a matte black stoneware mug','a speckled handmade ceramic mug','a clear double-walled glass of tea','a brushed-steel insulated tumbler','a slim thermos-style travel cup','a small espresso cup on its saucer','a plain white diner-style mug','a squat glazed mug in a deep blue','a tall, minimal porcelain cup','a café cortado in a small glass','a plain takeaway cup with a lid, no logo','a short enamel camp mug'];
-  function cup(){return keep('cup',function(){return one(CUPS)})}
+  function cup(){var c=keep('cup',function(){return one(DRINK_IN)});if(DRINK_IN.indexOf(c)<0){c=one(DRINK_IN);R.cup=c}return c}
+  function cupGo(){var c=keep('cupGo',function(){return one(DRINK_GO)});if(DRINK_GO.indexOf(c)<0){c=one(DRINK_GO);R.cupGo=c}return c}
   var PROPS=['a drink','a glass of water','folded reading glasses','a set of keys'];
   /* ── props: a library the Auto pick draws from, or 1 chosen by name. Every prop tells the story of their day but stays secondary.
      fit = the place tags it suits (w walking, el elevator, st standing, le ledge, h tall table, s seated, so sofa, pe perched, pr presenting room);
@@ -277,7 +287,7 @@
     {k:'Laptop under the arm',g:'Carry',t:'the closed laptop tucked under one arm',fit:CARRY,lap:1},
     {k:'Leather tote',g:'Carry',t:'a structured leather tote on one shoulder, plain and unbranded',fit:CARRY},
     {k:'Messenger bag',g:'Carry',t:'a canvas-and-leather messenger bag worn across the body',fit:CARRY},
-    {k:'Backpack',g:'Carry',t:'a slim, minimal backpack on one shoulder',fit:/^(w|el|st)$/,sets:['Campus','Lobby','Office','Coworking','In transit','Elevator']},
+    {k:'Backpack',g:'Carry',t:'a slim, minimal backpack on one shoulder',fit:/^(w)$/,sets:['In transit']},
     {k:'Coat over the arm',g:'Carry',t:'a wool coat folded over one forearm',fit:CARRY},
     {k:'Folded umbrella',g:'Carry',t:'a slim folded umbrella held loosely in one hand',fit:/^(w|el|st)$/,sets:['Lobby','Campus','Elevator','In transit','Hotel','Office']},
     {k:'Bike helmet',g:'Carry',t:'a matte bike helmet held by its strap',fit:/^(w|st|le)$/,sets:['Campus','Lobby','Coworking','Office']},
@@ -288,8 +298,7 @@
     {k:'Glass of water',g:'Within reach',t:'a glass of water, within reach',fit:REACH},
     {k:'Reading glasses',g:'Within reach',t:'folded reading glasses set down beside the laptop',fit:REACH},
     {k:'Sunglasses',g:'Within reach',t:'folded sunglasses set down on the table',fit:REACH,sets:['Café','Campus','In transit','Hotel','Lobby','Coworking']},
-    {k:'Headphones',g:'Within reach',t:'over-ear headphones resting beside the laptop',fit:REACH},
-    {k:'Earbuds case',g:'Within reach',t:'a small, plain earbuds case beside the laptop',fit:REACH},
+    {k:'Earbuds',g:'Within reach',t:'slim wireless earbuds, small and barely noticed',fit:REACH},
     {k:'Keys',g:'Within reach',t:'a set of keys set down on the table',fit:REACH},
     {k:'Phone face down',g:'Within reach',t:'a phone lying face down on the table, not in use',fit:SEAT},
     {k:'Wireless mouse',g:'Within reach',t:'a plain wireless mouse beside the laptop',fit:/^(s|h|pe)$/,sets:['Office','Home office','Coworking','Hotel']},
@@ -299,7 +308,6 @@
     {k:'Cardigan on the chair',g:'Within reach',t:'a knit cardigan hung over the chair back',fit:/^(s|pe)$/},
     {k:'Throw on the sofa',g:'Within reach',t:'a soft wool throw over the arm of the sofa',fit:/^(so)$/,sets:['Home','Hotel','Coworking','Lobby']},
     {k:'Slide clicker',g:'Presenting',t:'a slim presentation clicker held low in one hand',fit:/^(pr|st|w|el)$/},
-    {k:'Clip-on mic',g:'Presenting',t:'a small clip-on microphone at the collar, its cable hidden',fit:/^(pr|st|w|el)$/},
     {k:'Water at the front',g:'Presenting',t:'a glass of water set on the table at the front of the room',fit:/^(pr)$/}
   ];
   AD.PROPS=PROPLIB.map(function(p){return [p.g,p.k]});
@@ -312,6 +320,35 @@
     var fit=PROPLIB.filter(function(x){return x.fit.test(tag)&&(!x.sets||x.sets.indexOf(sel.setting||'Office')>-1)});if(!fit.length)return null;
     var k=keep('propK',function(){return one(fit).k}),q=null;for(var i=0;i<fit.length;i++)if(fit[i].k===k)q=fit[i];if(!q){q=one(fit);R.propK=q.k}return q}
   function propLine(P){return P?'Prop: '+v('prop',P.t)+PROP_RULE:null}
+  /* ── story moments: the win each image is about, from ad-moments.js, picked by career stage (follows age) and place tier ── */
+  function wpick(a){var t=0,i;for(i=0;i<a.length;i++)t+=a[i][1];var r=Math.random()*t;for(i=0;i<a.length;i++){r-=a[i][1];if(r<=0)return a[i][0]}return a[a.length-1][0]}
+  var STAGE_W={'20s':[['early',8],['mid',2]],'30s':[['early',35],['mid',65]],'40s':[['mid',5],['senior',5]],'50s':[['senior',5],['exec',5]]};
+  function stageOf(sel){if(sel.role==='C-suite')return 'exec';var w=STAGE_W[sel.age]||STAGE_W['30s'],ok=w.map(function(x){return x[0]}),s=keep('stage',function(){return wpick(w)});if(ok.indexOf(s)<0){s=wpick(w);R.stage=s}return s}
+  var TIERS=[['major',45],['second',30],['regional',25]];
+  var TIER_FEEL={major:'in a major city',second:'in a mid-size second city',regional:'in a regional town, the space modern and well equipped'};
+  function momentFor(sel,opts){var M=AD.MOMENTS||[];if(!M.length)return null;opts=opts||{};var st=stageOf(sel),ti=keep('tier',function(){return wpick(TIERS)}),set=sel.setting||'Office';
+    function ok(m,strict){return m.s===st&&!!m.d===!!opts.detail&&(!opts.video||m.v)&&m.set.indexOf(set)>-1&&(!strict||m.t==='any'||m.t===ti)}
+    var c=M.filter(function(m){return ok(m,1)});if(!c.length)c=M.filter(function(m){return ok(m,0)});if(!c.length)return null;
+    var k=keep('mom',function(){return one(c).w}),m=null;for(var i=0;i<c.length;i++)if(c[i].w===k)m=c[i];if(!m){m=one(c);R.mom=m.w}
+    if(m.t!=='any')R.tier=m.t;return m}
+  function tierFeel(m){return TIER_FEEL[(m&&m.t!=='any'&&m.t)||R.tier||'major']}
+  /* a moment's prop: 1 of its own, or none about 3 in 10 times; laptop carries stay possible when they're on the move */
+  function art(p){return /^(a|an|the|one|two|both)\b/i.test(p)||/\b(earbuds|glasses|sunglasses|headphones|keys|runners)\b/.test(p)?p:(/^[aeiou]/i.test(p)?'an ':'a ')+p}
+  function momentProp(m,tag){if(CARRY.test(tag)&&keep('lapc',function(){return Math.random()<0.3})){var lc=PROPLIB.filter(function(x){return x.lap}),k=keep('lapk',function(){return one(lc).k});return propNamed(k)||lc[0]}
+    if(!m||!m.pr.length)return null;var p=keep('mprop',function(){return Math.random()<0.3?'':one(m.pr)});if(p&&m.pr.indexOf(p)<0){p=one(m.pr);R.mprop=p}return p?{t:art(p)}:null}
+  /* drinks: a real coffee or tea in a vessel that fits it; never a logo, never a bottle or can */
+  var DRINK_IN=['a flat white in a ceramic cup and saucer','a latte in a wide stoneware cup','a cortado in a small glass','a cappuccino in a ceramic cup','an espresso in a small cup on its saucer','an americano in a handmade stoneware mug','a mug of drip coffee','a matcha latte in a double-walled glass','a cup of bright green matcha','an iced latte in a tall glass with ice','an iced coffee in a tall glass','a cold brew over ice in a short glass','an iced matcha latte in a tall glass','a chai latte in a ceramic mug','a glass of green tea','a cup of black tea with milk','a glass mug of herbal tea','a glass of sparkling water with a slice of lemon'];
+  var DRINK_GO=['a latte in a plain paper cup with a lid, no logo','an iced coffee in a clear to-go cup with ice, no logo','an iced matcha latte in a clear to-go cup, no logo','a flat white in a reusable ceramic travel cup','a cold brew in a clear to-go cup, no logo','a tea in a plain paper cup with a lid, no logo'];
+  /* depth: 6 treatments with set shares, so a series never looks the same; never the same one twice in a row */
+  var LASTDEPTH=null;
+  var DEPTH=[['clean','from eye level, a clean frame with nothing in front of them; the depth comes from the room falling softly out of focus behind them',30],
+    ['edge','with only a sliver of a soft, out-of-focus laptop corner, glass or chair back at the very edge of the frame',20],
+    ['big','past a large, very soft, out-of-focus foreground: a colleague’s shoulder or back filling about a third of the frame, the person sharp beyond it',15],
+    ['shoulder','over a colleague’s shoulder, the colleague soft in the near foreground, the professional sharp',15],
+    ['glass','through a glass wall or an open doorway, a few faint, soft reflections on the glass, the professional clear and sharp',10],
+    ['angle','from a slight low angle, looking up a little, giving them quiet stature, nothing in front of them',5],
+    ['high','from a high angle, looking down into the moment, nothing in front of them',5]];
+  function depthPool(sel,tag){var d=DEPTH.slice();if(tag==='w')d=d.filter(function(x){return /^(clean|edge|angle)$/.test(x[0])});if(sel.shot==='Close-up')d=d.filter(function(x){return x[0]!=='big'});if(sel.shot==='Wide shot')d=d.map(function(x){return x[0]==='big'?[x[0],x[1],3]:x});return d}
 
 
   /* ── brand graphic space (section 8) ── */
@@ -387,11 +424,11 @@
   function build(facet,sel){LV=[];LVK={};
     var L=facet==='Product'?product(sel):facet==='Presentation'?slides(sel):pro(sel);
     var gfxM=(facet==='Product'&&sel.pshot==='Brand graphic space')||(facet==='Presentation'&&sel.layout==='Brand graphic space');
-    if(!gfxM){var c=cup();L=L.map(function(l){return l.replace(/\ba drink\b/g,c)});
-      if(!L.some(function(l){return l.indexOf(c)>-1||/^Prop: .*(cup|mug|glass of)/.test(l)})){var i=L.findIndex(function(l){return /^Screen:/.test(l)});var hasProp=L.some(function(l){return /^Prop: /.test(l)&&!/^Prop: (none|only|nothing)/.test(l)});var hasDrink=!hasProp&&keep('drink',function(){return Math.random()<0.5});L.splice(i<0?L.length:i,0,hasDrink?'Cup: '+v('cup',c)+', within reach; at most 1':'Cup: no drink or cup in frame')}
+    if(!gfxM){var c=cup(),cg=cupGo();L=L.map(function(l){return l.replace(/\ba drink to go\b/g,cg).replace(/\ba drink\b/g,c)});
+      if(!L.some(function(l){return l.indexOf(c)>-1||l.indexOf(cg)>-1||/^Prop: .*(cup|mug|glass)/.test(l)})){var i=L.findIndex(function(l){return /^Screen:/.test(l)});var hasProp=L.some(function(l){return /^Prop: /.test(l)&&!/^Prop: (none|only|nothing)/.test(l)});var hasDrink=!hasProp&&keep('drink',function(){return Math.random()<0.5});L.splice(i<0?L.length:i,0,hasDrink?'Cup: '+v('cup',c)+', within reach; at most 1':'Cup: no drink or cup in frame')}
       var j=L.findIndex(function(l){return /^Screen:/.test(l)});L.splice(j<0?L.length:j,0,SET)}
     var gfxMode=(facet==='Product'&&sel.pshot==='Brand graphic space')||(facet==='Presentation'&&sel.layout==='Brand graphic space');
-    if(!gfxMode){L.push(LOOK,facet==='Professional'&&sel.style==='Portrait'?NEVER.replace('no phone in a hand','no phone held up or in use'):NEVER,AVOID)}
+    if(!gfxMode){L.push(gradeLook(),facet==='Professional'&&sel.style==='Portrait'?NEVER.replace('no phone in a hand','no phone held up or in use'):NEVER,AVOID)}
     return L.join('\n')}
   /* trim (tested Nov 17): say each rule once, and put the camera second so framing carries weight */
   var STOCKRE=/; no hands on the chin or face, no posed smiles at the screen, no fist pumps, high fives, thumbs up, jumping or finger guns(, no both hands raised toward the camera)?/;
@@ -408,7 +445,7 @@
     set('Avoid',function(l){return l+', staged gestures (hands on the chin, posed smiles, fist pumps, high fives, thumbs up, finger guns'+(xa.length?', '+xa.join(', '):'')+'), the sun disc in frame, haze beams'});
     var fi=ix('Frame');if(fi>1){var fr=L.splice(fi,1)[0];L.splice(1,0,fr)}
     return L.join('\n')}
-  AD.build=function(facet,sel){var t=build(facet,sel);return /^Image: /.test(t)?t:trimLines(t)};
+  AD.build=function(facet,sel){LIGHTCTX=null;var t=build(facet,sel);return /^Image: /.test(t)?t:trimLines(t)};
   AD.hold=function(){R={}};AD.reroll=function(){R={}};
   AD.snap=function(){return JSON.parse(JSON.stringify(R))};AD.restore=function(s){R=JSON.parse(JSON.stringify(s||{}))};
   AD.lastVars=function(){return LV.slice()};AD.varKey=function(t){return LVK[t]};

@@ -140,7 +140,6 @@
       ['style','Moment',['Candid','Portrait','Detail'],'Professional'],
       ['shot','Framing',Object.keys(AD.SHOTS),'Professional','frame'],
       ['pshot','Framing',Object.keys(AD.PSHOTS),'Product','frame'],
-      ['prop','Props',['Auto','None'].concat((AD.PROPS||[]).map(function(p){return p[1]})),'Professional','select',(AD.PROPS||[]).reduce(function(m,p){m[p[1]]=p[0];return m},{})],
       ['light','Light',['Mixed','Sun','Soft','Backlit','Low-key'],'Professional Product'],
       ['wear','Wardrobe',['Brand color','Neutral'],'Professional Product'],
       ['float','Floating slides?',['No','Slides'],'Professional'],
