@@ -448,7 +448,49 @@
     set('Avoid',function(l){return l+', staged gestures (hands on the chin, posed smiles, fist pumps, high fives, thumbs up, finger guns'+(xa.length?', '+xa.join(', '):'')+'), the sun disc in frame, haze beams'});
     var fi=ix('Frame');if(fi>1){var fr=L.splice(fi,1)[0];L.splice(1,0,fr)}
     return L.join('\n')}
-  AD.build=function(facet,sel){LIGHTCTX=null;var t=build(facet,sel);return /^Image: /.test(t)?t:trimLines(t)};
+
+  /* ── lean prompt (Dec 2026 test): the engine still makes every decision; the prompt says each one once,
+     as a photographer's brief. Rules the model already follows move to the review checklist. ── */
+  function leanPro(t,sel){
+    var L={};t.split('\n').forEach(function(l){var m=l.match(/^([A-Z][A-Za-z ]+): ([\s\S]*)$/);if(m)L[m[1]]=m[2]});
+    function cl(x){return (x||'').split('; ').map(function(c){return c.replace(/,\s*(never|not)\b[\s\S]*$/,'').trim()}).filter(function(c){return c&&!/^(never|no |not |unaware)/i.test(c)})}
+    function cap(x){return x.charAt(0).toUpperCase()+x.slice(1)}
+    function end(x){x=x.replace(/[;,\s]+$/,'');return /[.!?]$/.test(x)?x:x+'.'}
+    var ph=L.Photo||'',detail=/detail photograph/.test(ph),portrait=/editorial portrait/.test(ph),cam=/webcam/.test(ph);
+    var open=detail?'An editorial detail photograph of ':portrait?'An editorial portrait of ':cam?'A candid photograph from the point of view of their laptop webcam, of ':'An unposed editorial photograph of ';
+    var sub=L.Subject||'',view='',nf=/no face in frame/.test(sub);
+    sub=sub.replace(/; no face in frame/,'').replace(/; (any window (?:looks out on|may show) .*?(?:never a skyline|soft and secondary))(,)?/,function(m0,v1,c){view=v1;return c?',':''}).replace(/\s*,\s*,/g,',');
+    sub=sub.replace(/, arms loosely folded(?=, the closed laptop)/,'');
+    var out=[];
+    out.push(open+end(sub));
+    var mo=cl(L.Moment).filter(function(c){return !/setting tells|nothing in their hands|^at ease in their own space/.test(c)});
+    if(mo.length)out.push(cap(end(mo.join(', '))));
+    var gz=cl(L.Gaze);if(gz.length)out.push('Eyes: '+end(gz.join(', ').replace(/^eyes /,'')));
+    var w=(L.Wardrobe||'').replace(/\ban? (charcoal (?:wool )?trousers)/g,'$1'),piece=w.split(', worn the way')[0].split(', in quiet neutrals')[0].replace(/, the same hue as our brand color/,''),rest=(w.match(/the rest of the outfit in ([^,;]+)/)||[])[1],fit=(w.match(/; (tailored and well fitted|a relaxed, easy fit|an oversized, fashion-forward silhouette with a clean drape)/)||[])[1],neu=/in quiet neutrals/.test(w);
+    var cast=(L.Cast||'').replace(/^a real person, never a model;\s*/,''),cp=cast.split('; '),marks=cp.length>1&&/barely noticeable/.test(cp[0])?cp.shift().replace(/, barely noticeable/,''):'',sty=cp.join('; ').replace(/, shown as part of their day/,', simply part of their day');
+    if(detail&&/^Home/.test(sel.setting||''))piece=piece.replace(/(camel|charcoal) wool coat/,'$1 merino sweater');
+    if(detail)out.push('They wear '+piece+(rest?', with '+rest:'')+(sty?'; '+sty:'')+(marks?'; '+marks:'')+'.');
+    else out.push('They wear '+piece+(neu?' in quiet neutrals':'')+(rest?', with '+rest:'')+(fit?', '+fit:'')+', real fabric, lived in, no logos'+(sty?'; '+sty:'')+(marks?'; '+marks+', barely noticeable':'')+'.');
+    var pr=L.Prop||'';if(pr&&!/^(none|only|nothing)/.test(pr))out.push('Also in frame, secondary: '+end(pr.split('; it tells')[0]));
+    var cu=L.Cup||'';if(cu&&!/^no /.test(cu))out.push(cap(end(cu.replace(/; at most 1/,''))));
+    if(view)out.push(cap(end(view.replace('never a skyline','not a skyline'))));
+    var li=cl(L.Light).filter(function(c){return !/^their face turned toward it$|brightest skin|catchlight|screen adds|falls a stop darker|^a window glows behind them/.test(c)}),seen={};li=li.filter(function(c){var k=c.slice(0,24);if(seen[k])return false;seen[k]=1;return true});
+    li.push(detail?'the hands are the brightest thing in the frame':'their face is the brightest thing in the frame');if(!/deep, rich shadow/.test(L.Light||''))li.push('the room a stop darker around them');
+    if(detail)li=li.map(function(c){return c.replace(' lifts the face',' lifts the hands')});
+    var look=/cool-neutral/.test(L.Look||'')?'clean, cool-neutral daylight color':'natural color with warm highlights';
+    var fr=(L.Frame||'').split('; open space on one side')[0],frc=cl(fr);
+    var copy=sel.copy&&sel.copy!=='None'?keep('cside',function(){return one(['left','right'])}):'';
+    var must=[];var sc=L.Screen||'';if(sc)must.push(sc.replace(/, ready for a screenshot in post/,', ready for a screenshot').replace(/, never in use$/,''));
+    if(/laptop/.test(t))must.push('any laptop is a real one, its lid, hinge and screen intact, the lid plain');
+    if(nf)must.push('no face in frame');
+    must.push('no readable text, signs, door plates or logos anywhere, including on laptop lids; no paper, notebooks, cans or bottles'+(portrait?'; no phone in use':'; no phone in a hand'));
+    var B=[out.join(' '),'Light: '+end(li.join('; '))+' '+cap(look)+'.','Camera: '+end(frc.join(', '))+' Full-frame camera at f/2 to f/2.8, ISO 800, fine grain, straight out of camera, no retouching.'];
+    if(copy)B.push('Copy space: the '+copy+' third of the frame stays dark, plain and quiet for a headline; they sit in the other two thirds.');
+    B.push('Must hold: '+end(must.join('; ')));
+    B.push('Feel: a real person on an ordinary workday, photographed by a lifestyle photographer who waits for the genuine moment: honest, warm, a little imperfect.');
+    return B.join('\n')}
+  AD.buildFull=function(facet,sel){LIGHTCTX=null;var t=build(facet,sel);return /^Image: /.test(t)?t:trimLines(t)};
+  AD.build=function(facet,sel){var t=AD.buildFull(facet,sel);return facet==='Professional'&&!/^Image: /.test(t)&&AD.LEAN!==false?leanPro(t,sel):t};
   AD.hold=function(){R={}};AD.reroll=function(){R={}};
   AD.snap=function(){return JSON.parse(JSON.stringify(R))};AD.restore=function(s){R=JSON.parse(JSON.stringify(s||{}))};
   AD.lastVars=function(){return LV.slice()};AD.varKey=function(t){return LVK[t]};
