@@ -450,6 +450,7 @@
 
   /* ── lean prompt (Dec 2026 test): the engine still makes every decision; the prompt says each one once,
      as a photographer's brief. Rules the model already follows move to the review checklist. ── */
+  var PLTK={subway:1,bus:1,taxi:1,car:1,train:1,platform:1,gate:1,lounge:1,plane:1,ferry:1,lobby:1,cafe:1,street:1};
   function leanPro(t,sel){var out0=false;
     var L={};t.split('\n').forEach(function(l){var m=l.match(/^([A-Z][A-Za-z ]+): ([\s\S]*)$/);if(m)L[m[1]]=m[2]});
     function cl(x){return (x||'').split('; ').map(function(c){return c.replace(/,\s*(never|not)\b[\s\S]*$/,'').trim()}).filter(function(c){return c&&!/^(never|no |not |unaware)/i.test(c)})}
@@ -464,7 +465,7 @@
     if(FM){var PLT={subway:'in a subway car',bus:'on a city bus',taxi:'in the back seat of a taxi',car:'in the back seat of a car',train:'on a train',platform:'on a train platform',gate:'at an airport gate, a plane parked beyond the tall windows',lounge:'in an airport lounge',plane:'in a window seat on a plane',ferry:'on a ferry',lobby:'in the building lobby',cafe:'at a café window table',street:'on a real neighborhood street with its own local character: its architecture, materials, trees and traffic; shop names and signs soft and unreadable in the background'};
       var who=(sub.match(/^.*?build/)||[sub])[0],tier=(sub.match(/in a (?:major city|mid-size second city|regional town)/)||['in a major city'])[0],tm=(sub.match(/at \d[^,;]*$/)||[''])[0];
       if(/subway|taxi/.test(FM.pl))tier='in a major city';
-      sub=who+', '+PLT[FM.pl]+', '+tier+(tm?', '+tm:'');view=''}
+      var plc=PLT[FM.pl]||FM.at;if(plc!==undefined){sub=who+(plc?', '+plc:'')+', '+tier+(tm?', '+tm:'');view=''}}
     var veh=/back seat|city bus|subway car|train seat|train table|carriage|ferry/.test(sub);
     if(FM)veh=/subway|bus|taxi|car|train|plane|ferry/.test(FM.pl);
     if(/subway|taxi/.test(sub))sub=sub.replace(/in a (?:mid-size second city|regional town)(?:, the space modern and well equipped)?/,'in a major city');
@@ -518,13 +519,14 @@
     var fr=(L.Frame||'').split('; open space on one side')[0],frc=cl(fr);
     var copy=sel.copy&&sel.copy!=='None';
     if(!frc.some(function(c){return /\d+mm/.test(c)}))frc.unshift('35mm, shot from close, waist-up');
-    if(FM&&FM.b!=='after')frc.push('their face is sharper than the laptop');
+    if(FM&&FM.at!==undefined&&!PLTK[FM.pl])frc=frc.filter(function(c){return !/seated|back of the room|across the table|head of the table|over the heads/.test(c)});if(FM&&!frc.some(function(c){return /\d+mm/.test(c)}))frc.unshift('35mm, shot from close, waist-up, from eye level, the room falling softly out of focus behind them');if(FM&&FM.b!=='after')frc.push('their face is sharper than the laptop');
     if(FM){frc=frc.map(function(c){return out0&&/glass wall or an open doorway/.test(c)?'from eye level on the pavement, the street softly out of focus behind them':out0?c.replace(/,? ?with only a sliver of a soft, out-of-focus laptop corner, glass or chair back at the very edge of the frame/,'').replace('the room falling softly','the street falling softly'):c}).filter(function(c){return c&&(/street|platform/.test(FM.pl)||!/motion|mid-stride|lifting strand|face sharp|same light and focus falloff/.test(c))&&!(veh&&/glass wall|doorway|reflections on the glass|professional clear and sharp/.test(c))});if(veh&&!frc.some(function(c){return /eye level|angle|shoulder|foreground|sliver/.test(c)}))frc.push('from eye level, a clean frame, the depth coming from the space falling softly out of focus behind them')}
-    var must=[];var sc=L.Screen||'';if(FM)sc=/under (?:one|the other) arm|laptop closed|closed on|just closed/.test(FM.fr)||!/laptop|screen|deck|slide/.test(FM.fr+FM.g)?'any laptop is closed':/laptop open|open laptop|the screen|one laptop/.test(FM.fr+FM.g)?'the laptop screen faces away from the camera':/closed/.test(FM.fr)?'the laptop is closed':sc;if(sc)must.push(sc.replace(/, ready for a screenshot in post/,', ready for a screenshot').replace(/, never in use$/,''));
+    if(FM&&!frc.some(function(c){return /\d+mm/.test(c)}))frc.unshift(out0?'35mm, shot from close, waist-up':'35mm, shot from close, waist-up, from eye level, the room falling softly out of focus behind them');
+    var must=[];var sc=L.Screen||'';if(FM)sc=/under (?:one|the other) arm|laptop closed|closed on|just closed|closed against|laptop bag/.test(FM.fr)||!/laptop|screen|deck|slide/.test(FM.fr+FM.g)?'any laptop is closed':/laptop open|open laptop|the screen|one laptop/.test(FM.fr+FM.g)?'the laptop screen faces away from the camera':/closed/.test(FM.fr)?'the laptop is closed':sc;if(sc)must.push(sc.replace(/, ready for a screenshot in post/,', ready for a screenshot').replace(/, never in use$/,''));
     if(/laptop/.test(t))must.push('any laptop is a real one, matte graphite with a smooth, unmarked lid, its hinge and screen intact');
     if(nf)must.push('no face in frame');
     must.push('no readable text or logos on anything in focus; any signs, numbers or brand marks in the background stay small, soft and unreadable, only hinting at a real place; every screen in frame is off or faces away, except a screen the brief asks to keep blank; no paper, notebooks, cans or bottles'+(portrait?'; no phone in use':'; no phone in a hand')+(detail?'':'; no hand on the chin or face'));
-    var rev=!detail&&!copy&&keep('rev',function(){return Math.random()<0.12});
+    var rev=!detail&&!copy&&!out0&&keep('rev',function(){return Math.random()<0.12});
     var lightTxt=rev?'Light: reversed: they are the darkest shape in the frame, a near-silhouette against a bright, minimal background of daylit window, pale wall or open sky; a little light still finds the edge of the face so the expression reads; the background stays clean and simple. Natural, warm-neutral color.':'Light: '+end(li.join('; '))+' '+cap(look)+'.';
     if(!detail&&/laptop|tablet/.test(t)&&!/wall-mounted screen is on/.test(t))frc.push('any laptop or tablet stays soft and secondary, often an out-of-focus shape at the edge of the frame, never the sharpest thing in it');
     var B=[out.join(' '),lightTxt,'Camera: '+end(frc.join(', '))+' Leave a little room around them on every side, so the frame crops cleanly to 16:9 and 4:5. Full-frame camera at f/2 to f/2.8, ISO 800, fine grain, straight out of camera, no retouching.'];
