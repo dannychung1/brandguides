@@ -61,7 +61,7 @@
     'Home':[['st','at the kitchen counter'],['s','at the dining table'],['so','on the sofa'],['so','in an armchair by a bookcase'],['le','on a window seat'],['st','at a breakfast bar'],['s','at a table in a sunroom'],['s','at a balcony table, the door open behind them'],['s','at the kitchen table'],['h','on a stool at the kitchen island'],['w','down the hallway at home, on the way out']],
     'Home office':[['s','at their desk by the window'],['s','at a desk in a converted spare room'],['st','at a standing desk'],['le','at the window ledge'],['s','at a desk in a garden studio'],['pe','on the edge of their desk'],['st','at the kitchen counter before heading to the desk'],['so','on a reading chair in the corner of the study']],
     'Café':[['s','at a café window table'],['h','at a tall café table'],['so','in a deep café armchair by the window'],['s','at a small marble table'],['s','on a long bench in a bakery café'],['s','at a café terrace table under an awning'],['h','on a stool at the coffee bar'],['s','at a table in a bookshop café'],['w','stepping out of a café door']],
-    'In transit':[['s','in a train seat by the window'],['s','at a quiet airport gate'],['so','in an airport lounge armchair'],['h','at a counter in a station café'],['s','at a train table seat'],['s','in a ferry lounge seat by the window'],['w','through a bright airport concourse'],['s','in a quiet carriage on a high-speed train']],
+    'In transit':[['s','in a train seat by the window'],['s','at a quiet airport gate'],['so','in an airport lounge armchair'],['h','at a counter in a station café'],['s','at a train table seat'],['s','in a ferry lounge seat by the window'],['w','through a bright airport concourse'],['s','in a quiet carriage on a high-speed train'],['s','in the back seat of a car between meetings, the city passing in the window'],['w','up the stairs out of the subway, into the street'],['w','along a sunlit city sidewalk on the way to the meeting'],['s','in the back seat of a taxi, the partition and the street outside clearly visible'],['s','in a window seat on a city bus, the street sliding past'],['s','on a subway car bench, the doors and the platform lights beyond'],['st','on a train station platform as the train pulls in'],['s','at an airport gate, a plane parked beyond the tall windows']],
     'Coworking':[['s','at a long communal table in a coworking space'],['h','at a tall table by the coworking coffee bar'],['so','on a lounge sofa in a coworking space'],['s','in a glass phone booth in a coworking space'],['pe','on a stool by the coworking window'],['st','at a standing bar along the coworking window'],['w','across a coworking floor'],['pr','in a small coworking meeting room, at a wall-mounted screen'],['s','in a quiet corner pod in a coworking space']],
     'Hotel':[['s','at the desk in a hotel room'],['so','in a hotel lobby armchair'],['h','at a tall table in a hotel lobby'],['s','at a table in a hotel café'],['le','on the window seat of a hotel room'],['w','through a hotel lobby'],['pr','in a hotel conference room, at a wall-mounted screen']]
   };
@@ -134,9 +134,9 @@
 
   /* ── light (section 2) ── */
   var TYPE_LINE={'Low-key':'low-key and cinematic, a soft glint of the key on the nearest surfaces',Sun:'hard-edged patches of sun across the table, floor and hands',Soft:'soft, even window light with no direct sun; a little bounce off a pale wall lifts the face',Backlit:'a window glows behind them and rims their hair and shoulders without blowing out; a little warm bounce lifts the face'};
-  function lightType(sel,row){var want=sel.light&&sel.light!=='Mixed'?sel.light:null;if(want)return want;return keep('ltype',function(){return one(row.types)})}
+  function lightType(sel,row){var want=sel.light&&sel.light!=='Mixed'?sel.light:null;if(want)return want;return keep('ltype',function(){var ty=row.types||['Soft'];return ty.indexOf('Sun')>-1&&Math.random()<0.5?'Sun':one(ty)})}
   /* the grade follows the light: warm for sun, backlight, low-key and the ends of the day; neutral-cool for soft or bright midday daylight */
-  var LIGHTCTX=null,CURTAG=null;
+  var LIGHTCTX=null,CURTAG=null,LASTMO=null;
   var LOOK_COOL=LOOK.replace('natural grade with warm highlights, skin in its own true color; neutral midtones and neutral shadows, never blue','natural, neutral daylight grade, clean and airy: neutral whites, true, healthy skin tones, neutral midtones and shadows, never blue, gray or sterile');
   function gradeLook(){if(!LIGHTCTX)return LOOK;var t=LIGHTCTX.t,h=parseInt(LIGHTCTX.time,10),pm=/p\.m\./.test(LIGHTCTX.time||'');if(pm&&h<12)h+=12;if(t==='Soft')return h>=8&&h<17?LOOK_COOL:LOOK;if(t==='Sun'||t==='Backlit'||t==='Low-key')return LOOK;return h>=11&&h<=15?LOOK_COOL:LOOK}
   function lightLine(sel,row,opt){opt=opt||{};var t=lightType(sel,row);if(t==='Soft'&&row&&/sun/.test(row.light||''))row=Object.assign({},row,{light:row.light.replace(' with warm patches of low sun','').replace('low late-afternoon sun, clear rather than golden','soft late-afternoon daylight, no direct sun').replace('hard midday sun','bright, open midday daylight')});LIGHTCTX={t:t,time:row&&row.time};t=t,face=opt.hands?'the hands are the brightest skin in the frame':'the face is the brightest skin in the frame';
@@ -195,7 +195,7 @@
     if(sel.style==='Video call')return videoCall(sel);
     var cp0=propNamed(sel.prop);
     if((sel.style||'Candid')==='Candid'&&/^(Office|Home office|Home|Hotel|Coworking)$/.test(sel.setting||'Office')&&sel.shot!=='Two-shot'&&!(sel.float&&sel.float!=='No')&&!(cp0&&cp0.lap)&&keep('vc',function(){return Math.random()<1/6}))return videoCall(sel);
-    var style=sel.style||'Candid',MO=momentFor(sel,{detail:style==='Detail'}),dsk=style==='Detail'?true:style==='Portrait'?'portrait':false;
+    var style=sel.style||'Candid',MO=LASTMO=momentFor(sel,{detail:style==='Detail'}),dsk=style==='Detail'?true:style==='Portrait'?'portrait':false;
     var f=CURTAG=rowFor(Object.assign({},sel,MO&&!dsk?(MO.p?{_pref:'pr'}:MO.o?{_pref:'w'}:{_nopr:1}):{}),dsk),row=f.row,L=[];if(MO&&!MO.d)f.win=MO.w;
     if(style==='Portrait'){var pp=/^(st|le|el)$/.test(f.tag)?PPOSE.stand.filter(function(x){return !/table/.test(x)||(/table|desk|counter/.test(f.place)&&f.tag!=='el')}):PPOSE.sit,pq=keep('ppose',function(){return one(pp)});if(pp.indexOf(pq)<0){pq=one(pp);R.ppose=pq}f.pose=v('ppose',pq)}
     if(style==='Detail'){
@@ -326,7 +326,7 @@
   var TIERS=[['major',45],['second',30],['regional',25]];
   var TIER_FEEL={major:'in a major city',second:'in a mid-size second city',regional:'in a regional town, the space modern and well equipped'};
   function momentFor(sel,opts){var M=AD.MOMENTS||[];if(!M.length)return null;opts=opts||{};var st=stageOf(sel),ti=keep('tier',function(){return wpick(TIERS)}),set=sel.setting||'Office';
-    function ok(m,strict){return m.s===st&&!!m.d===!!opts.detail&&(!opts.video||m.v)&&m.set.indexOf(set)>-1&&(!strict||m.t==='any'||m.t===ti)}
+    function ok(m,strict){return m.s===st&&!!m.d===!!opts.detail&&!(m.fr&&(sel.style&&sel.style!=='Candid'||opts.video))&&(!opts.video||m.v)&&m.set.indexOf(set)>-1&&(!strict||m.t==='any'||m.t===ti)}
     var c=M.filter(function(m){return ok(m,1)});if(!c.length)c=M.filter(function(m){return ok(m,0)});if(!c.length)return null;
     var k=keep('mom',function(){return one(c).w}),m=null;for(var i=0;i<c.length;i++)if(c[i].w===k)m=c[i];if(!m){m=one(c);R.mom=m.w}
     if(m.t!=='any')R.tier=m.t;return m}
@@ -421,11 +421,11 @@
   }
 
   /* ── public API ── */
-  function build(facet,sel){LV=[];LVK={};CURTAG=null;
+  function build(facet,sel){LV=[];LVK={};CURTAG=null;LASTMO=null;
     var L=facet==='Product'?product(sel):facet==='Presentation'?slides(sel):pro(sel);
     var gfxM=(facet==='Product'&&sel.pshot==='Brand graphic space')||(facet==='Presentation'&&sel.layout==='Brand graphic space');
     var wl=(L.filter(function(l){return /^Wardrobe:/.test(l)})[0]||'').split(', in quiet')[0];if(/\b(coat|blazer)\b/.test(wl))L=L.map(function(l){return /^Prop: [^;]*\b(coat|blazer|trench)\b/.test(l)?'Prop: none':l});
-    if(!gfxM){var c=cup(),cg=cupGo();L=L.map(function(l){return l.replace(/\ba drink to go\b/g,cg).replace(/\ba drink\b/g,c)});
+    if(!gfxM){var c=cup(),cg=cupGo();if(/^(In transit|Lobby|Elevator|Campus)$/.test(sel.setting||''))c=cg;L=L.map(function(l){return l.replace(/\ba drink to go\b/g,cg).replace(/\ba drink\b/g,c)});
       if(!L.some(function(l){return l.indexOf(c)>-1||l.indexOf(cg)>-1||/^Prop: .*(cup|mug|glass)/.test(l)})){var i=L.findIndex(function(l){return /^Screen:/.test(l)});var hasProp=L.some(function(l){return /^Prop: /.test(l)&&!/^Prop: (none|only|nothing)/.test(l)});var hasDrink=!hasProp&&!(CURTAG&&/^(w|el)$/.test(CURTAG.tag))&&keep('drink',function(){return Math.random()<0.5});L.splice(i<0?L.length:i,0,hasDrink?'Cup: '+v('cup',c)+', within reach; at most 1':'Cup: no drink or cup in frame')}
       var j=L.findIndex(function(l){return /^Screen:/.test(l)});L.splice(j<0?L.length:j,0,SET)}
     var gfxMode=(facet==='Product'&&sel.pshot==='Brand graphic space')||(facet==='Presentation'&&sel.layout==='Brand graphic space');
@@ -459,34 +459,56 @@
     var sub=L.Subject||'',view='',nf=/no face in frame/.test(sub);
     sub=sub.replace(/; no face in frame/,'').replace(/; (any window (?:looks out on|may show) .*?(?:never a skyline|soft and secondary))(,)?/,function(m0,v1,c){view=v1;return c?',':''}).replace(/\s*,\s*,/g,',');
     sub=sub.replace(/, arms loosely folded(?=, the closed laptop)/,'');
+    var FM=LASTMO&&LASTMO.fr&&!detail&&!portrait?LASTMO:null;
+    if(FM){var PLT={subway:'in a subway car',bus:'on a city bus',taxi:'in the back seat of a taxi',car:'in the back seat of a car',train:'on a train',platform:'on a train platform',gate:'at an airport gate, a plane parked beyond the tall windows',lounge:'in an airport lounge',plane:'in a window seat on a plane',ferry:'on a ferry',street:'on a city street'};
+      var who=(sub.match(/^.*?build/)||[sub])[0],tier=(sub.match(/in a (?:major city|mid-size second city|regional town)/)||['in a major city'])[0],tm=(sub.match(/at \d[^,;]*$/)||[''])[0];
+      if(/subway|taxi/.test(FM.pl))tier='in a major city';
+      sub=who+', '+PLT[FM.pl]+', '+tier+(tm?', '+tm:'');view=''}
+    var veh=/back seat|city bus|subway car|train seat|train table|carriage|ferry/.test(sub);
+    if(FM)veh=/subway|bus|taxi|car|train|plane|ferry/.test(FM.pl);
+    if(/subway|taxi/.test(sub))sub=sub.replace(/in a (?:mid-size second city|regional town)(?:, the space modern and well equipped)?/,'in a major city');
+    if(veh){sub=sub.replace(/(in a (?:major city|mid-size second city|regional town)(?:, the space modern and well equipped)?), .*?, (at \d)/,'$1, settled into the seat, the closed laptop on their lap, $2');view=''}
+    if(sel.setting==='In transit'&&/platform|gate|subway|stairs/.test(sub))view='';
     var out=[];
     out.push(open+end(sub));
-    var mo=cl(L.Moment).filter(function(c){return !/setting tells|nothing in their hands|^at ease in their own space/.test(c)});
+    var mo=FM?[]:cl(L.Moment).filter(function(c){return !/setting tells|nothing in their hands|^at ease in their own space/.test(c)});
     if(mo.length)out.push(cap(end(mo.join(', '))));
-    var gz=cl(L.Gaze);if(gz.length)out.push('Eyes: '+end(gz.join(', ').replace(/^eyes /,'')));
+    if(FM){var BEAT={before:'Just before the win: a held breath, focused and ready, leaning toward what comes next; the feeling is potential.',during:'In the flow: the work is so easy it is second nature, and they have forgotten where they are; the feeling is ease and quiet command.',after:'Just after the win: the release, shoulders down; the feeling is quiet pride and hope.'};
+      out.push('The frame: '+end(FM.fr.charAt(0).toLowerCase()+FM.fr.slice(1))+' '+BEAT[FM.b]+' One frozen instant, never a sequence.')}
+    var gz=FM?['on '+FM.g]:cl(L.Gaze);if(gz.length)out.push('Eyes: '+end(gz.join(', ').replace(/^eyes /,''))+' Their eyes carry the moment.');
+    if(!detail){var lf=/laugh/i.test(out.join(' '))&&keep('laugh',function(){return Math.random()<0.25});out.push(FM?(FM.b==='during'?'Expression: absorbed and at ease, the face relaxed, a trace of a smile at most.':FM.b==='before'?'Expression: focused and composed, quietly sure.':'Expression: a small, private smile, the tension gone.'):lf?'Expression: one real laugh, set off by someone off camera, already fading; only one person laughs.':'Expression: understated and real, a small, private smile at most, never a wide grin, never two people beaming at once.')}
     var brand=/same hue as our brand color/.test(L.Wardrobe||''),w=(L.Wardrobe||'').replace(/\ban? (charcoal (?:wool )?trousers)/g,'$1'),piece=w.split(', worn the way')[0].split(', in quiet neutrals')[0].replace(/, the same hue as our brand color/,''),rest=(w.match(/the rest of the outfit in ([^,;]+)/)||[])[1],fit=(w.match(/; (tailored and well fitted|a relaxed, easy fit|an oversized, fashion-forward silhouette with a clean drape)/)||[])[1],neu=/in quiet neutrals/.test(w);
     var cast=(L.Cast||'').replace(/^a real person, never a model;\s*/,''),cp=cast.split('; '),marks=cp.length>1&&/barely noticeable/.test(cp[0])?cp.shift().replace(/, barely noticeable/,''):'',sty=cp.join('; ').replace(/, shown as part of their day/,', simply part of their day');
     if(detail&&/^Home/.test(sel.setting||''))piece=piece.replace(/(camel|charcoal) wool coat/,'$1 merino sweater');
     if(detail)out.push('They wear '+piece+(brand?', a quiet, muted tint of our brand color':'')+(rest?', with '+rest:'')+(sty?'; '+sty:'')+(marks?'; '+marks:'')+'.');
-    else out.push('They wear '+piece+(neu?' in quiet neutrals':'')+(brand?', a quiet, muted tint of our brand color, never bright':'')+(rest?', with '+rest:'')+(fit?', '+fit:'')+', real fabric, lived in, no logos'+(sty?'; '+sty:'')+(marks?'; '+marks+', barely noticeable':'')+'.');
+    else out.push('They wear '+piece+(neu?' in quiet neutrals':'')+(brand?', a quiet, muted tint of our brand color, never bright':'')+(rest?', with '+rest:'')+(fit?', '+fit:'')+', in tones that belong to the room, real fabric, lived in, no logos'+(sty?'; '+sty:'')+(marks?'; '+marks+', barely noticeable':'')+'.');
     if(!detail)out.push('A real person with an ordinary, characterful face, never a model; their true skin tone and undertones, deep skin keeping its texture and richness in shadow; their natural hair texture.');
-    var pr=L.Prop||'';if(pr&&!/^(none|only|nothing)/.test(pr))out.push('Also in frame, secondary: '+end(pr.split('; it tells')[0]));
-    var cu=L.Cup||'';if(cu&&!/^no /.test(cu))out.push(cap(end(cu.replace(/; at most 1/,''))));
+    var pr=FM?'':L.Prop||'';if(pr&&!/^(none|only|nothing)/.test(pr))out.push('Also in frame, secondary: '+end(pr.split('; it tells')[0]));
+    var cu=FM?'':L.Cup||'';if(cu&&!/^no /.test(cu))out.push(cap(end(cu.replace(/; at most 1/,''))));
+    if(/^(In transit|Lobby|Hotel|Elevator)$/.test(sel.setting||''))out.push('The setting reads at a glance through the space itself: the seats, doors, windows and light; any sign is small, far back and soft.');
     if(view)out.push(cap(end(view.replace('never a skyline','not a skyline'))));
     var li=cl(L.Light).filter(function(c){return !/^their face turned toward it$|brightest skin|catchlight|screen adds|falls a stop darker|^a window glows behind them/.test(c)}),seen={};li=li.filter(function(c){var k=c.slice(0,24);if(seen[k])return false;seen[k]=1;return true});
-    li.push(detail?'the hands are the brightest thing in the frame':'their face is the brightest thing in the frame');if(!/deep, rich shadow/.test(L.Light||''))li.push('the room a stop darker around them');
+    var nds=0;li=li.filter(function(c){if(/no direct sun/.test(c)){nds++;return nds<2}return true});
+    li.push(detail?'the hands are the brightest thing in the frame':'their face is the brightest thing in the frame');if(!/deep, rich shadow/.test(L.Light||''))li.push('the light is natural and motivated: it rakes across them and picks them out, and the space around them falls off naturally into soft shade');
     if(detail)li=li.map(function(c){return c.replace(' lifts the face',' lifts the hands')});
-    var look=/daylight grade/.test(L.Look||'')?'natural, neutral daylight color':'natural, warm-neutral color';
+    if(veh||/subway|platform|station/.test(sub))li=['the white overhead lights of the car, cabin or station are the key light: one pool of light catches their face and shoulders, raking from above and to one side, while the rest of the space falls off into soft shade','their face is the brightest thing in the frame'];
+    var look=/daylight grade/.test(L.Look||'')?'natural, neutral daylight color':'natural, warm-neutral color, never golden or yellow';
+    if(veh||/subway|platform|station/.test(sub))look='true, neutral color, the way a camera sees white transit lighting: whites stay white, skin stays true, no yellow or golden cast';
     var fr=(L.Frame||'').split('; open space on one side')[0],frc=cl(fr);
     var copy=sel.copy&&sel.copy!=='None';
-    var must=[];var sc=L.Screen||'';if(sc)must.push(sc.replace(/, ready for a screenshot in post/,', ready for a screenshot').replace(/, never in use$/,''));
-    if(/laptop/.test(t))must.push('any laptop is a real one, its lid, hinge and screen intact, the lid plain');
+    if(FM&&FM.b!=='after')frc.push('their face is sharper than the laptop');
+    if(FM){frc=frc.filter(function(c){return (/street|platform/.test(FM.pl)||!/motion|mid-stride|lifting strand|face sharp|same light and focus falloff/.test(c))&&!(veh&&/glass wall|doorway|reflections on the glass|professional clear and sharp/.test(c))});if(veh&&!frc.some(function(c){return /eye level|angle|shoulder|foreground|sliver/.test(c)}))frc.push('from eye level, a clean frame, the depth coming from the space falling softly out of focus behind them')}
+    var must=[];var sc=L.Screen||'';if(FM)sc=/laptop open|open laptop|the screen/.test(FM.fr+FM.g)?'the laptop screen faces away from the camera':/closed/.test(FM.fr)?'the laptop is closed':sc;if(sc)must.push(sc.replace(/, ready for a screenshot in post/,', ready for a screenshot').replace(/, never in use$/,''));
+    if(/laptop/.test(t))must.push('any laptop is a real one, matte graphite with a smooth, unmarked lid, its hinge and screen intact');
     if(nf)must.push('no face in frame');
-    must.push('no readable text, signs, door plates or logos anywhere, including on laptop lids; no paper, notebooks, cans or bottles'+(portrait?'; no phone in use':'; no phone in a hand'));
-    var B=[out.join(' '),'Light: '+end(li.join('; '))+' '+cap(look)+'.','Camera: '+end(frc.join(', '))+' Leave a little room around them on every side, so the frame crops cleanly to 16:9 and 4:5. Full-frame camera at f/2 to f/2.8, ISO 800, fine grain, straight out of camera, no retouching.'];
+    must.push('no readable text or logos on anything in focus; any signs, numbers or brand marks in the background stay small, soft and unreadable, only hinting at a real place; every screen in frame is off or faces away, except a screen the brief asks to keep blank; no paper, notebooks, cans or bottles'+(portrait?'; no phone in use':'; no phone in a hand')+(detail?'':'; no hand on the chin or face'));
+    var rev=!detail&&!copy&&keep('rev',function(){return Math.random()<0.12});
+    var lightTxt=rev?'Light: reversed: they are the darkest shape in the frame, a near-silhouette against a bright, minimal background of daylit window, pale wall or open sky; a little light still finds the edge of the face so the expression reads; the background stays clean and simple. Natural, warm-neutral color.':'Light: '+end(li.join('; '))+' '+cap(look)+'.';
+    if(!detail&&/laptop|tablet/.test(t)&&!/wall-mounted screen is on/.test(t))frc.push('any laptop or tablet stays soft and secondary, often an out-of-focus shape at the edge of the frame, never the sharpest thing in it');
+    var B=[out.join(' '),lightTxt,'Camera: '+end(frc.join(', '))+' Leave a little room around them on every side, so the frame crops cleanly to 16:9 and 4:5. Full-frame camera at f/2 to f/2.8, ISO 800, fine grain, straight out of camera, no retouching.'];
     if(copy)B.push('Copy space: the room around them falls to darker, quiet tones, deep and low in contrast, with no bright windows or lamps behind them, so white type can sit beside them; the light stays on them.');
     B.push('Must hold: '+end(must.join('; ')));
-    B.push('Feel: a real person on an ordinary workday, photographed by a lifestyle photographer who waits for the genuine moment: honest, warm, a little imperfect.');
+    if(portrait)B.push('Feel: a confident, settled portrait of someone good at what they do, at ease with the camera without performing for it. Warm window light sculpts the face from one side and falls off into shadow; a close, off-center composition with real room around them; honest and a little imperfect.');else B.push('Feel: candid and unposed, '+(FM?{before:'the quiet moment just before the win',during:'lost in the flow of the work',after:'the quiet moment just after the win'}[FM.b]:'the quiet moment just before the win')+', as if the photographer simply happened to be there. '+(rev?'A bold, graphic shape against the light;':(veh||/subway|platform|station/.test(sub))?'Motivated light rakes across them and picks them out;':'Warm window light rakes across them and falls off into shadow;')+' a close, off-center composition with real room around them; honest, warm and a little imperfect.');
     return B.join('\n')}
   AD.buildFull=function(facet,sel){LIGHTCTX=null;var t=build(facet,sel);return /^Image: /.test(t)?t:trimLines(t)};
   AD.build=function(facet,sel){var t=AD.buildFull(facet,sel);return facet==='Professional'&&!/^Image: /.test(t)&&AD.LEAN!==false?leanPro(t,sel):t};
