@@ -224,8 +224,9 @@
     else{var ph=phaseFor(f.tag);if(ph==='peak'){body=keep('bodyP',function(){return one(BODY_PEAK)});L.push('Moment: '+PHASE[ph].lead+v('win',f.win)+PHASE[ph].tail+'; '+v('bodyP',body)+';'+STOCK)}else if(ph==='before'){body=keep('bodyB',function(){return one(BODY_BEFORE)});L.push('Moment: '+PHASE[ph].lead+v('win',f.win)+PHASE[ph].tail+'; '+v('bodyB',body)+';'+STOCK)}else L.push('Moment: '+PHASE[ph].lead+v('win',f.win)+PHASE[ph].tail+'; '+v('body',body)+';'+STOCK)}
     L.push(portrait?'Gaze: into the lens, settled and comfortably confident, an easy half-smile or a calm, steady look, as if a friend just asked how it’s going; never a posed grin':f.tag==='el'?'Gaze: eyes level, on the doors about to open or just past the camera, already in the room in their head; a quiet, confident half-smile at most; never at the lens':carry?'Gaze: eyes level, ahead toward where they’re going or on the colleague with them; never at the lens, never gazing up':'Gaze: eyes level, on the screen, the presentation or the colleague they’re with; never at the lens, never gazing up or off into the distance');
     L.push(lightLine(sel,row,f.tag==='el'?{el:true,closed:true,what:'their face, hands and the closed laptop'}:carry?{closed:true,what:'their face, hands and the closed laptop'}:{}));
-    var lens=portrait?(sel.shot==='Wide shot'?'50mm, waist-up, with the room around them':sel.shot==='Medium shot'?'85mm, chest-up':'85mm, close on the face and shoulders'):LENS[sel.shot]||LENS['Medium shot'];
-    if(f.tag==='w'&&sel.shot==='Close-up')lens=WALK_CLOSE;else if(f.tag==='w'&&!/35mm|50mm/.test(lens))lens='50mm, waist-up';
+    var lens35=!portrait&&(sel.shot==='Medium shot'||!sel.shot)&&keep('l35',function(){return Math.random()<0.6});
+    var lens=lens35?'35mm, shot from close, about an arm\u2019s length away, waist-up, the photographer right there in the moment with them':portrait?(sel.shot==='Wide shot'?'50mm, waist-up, with the room around them':sel.shot==='Medium shot'?'85mm, chest-up':'85mm, close on the face and shoulders'):LENS[sel.shot]||LENS['Medium shot'];
+    if(f.tag==='w'&&sel.shot==='Close-up')lens=WALK_CLOSE;else if(f.tag==='w'&&!/35mm|50mm/.test(lens))lens='50mm, waist-up';if(f.tag==='w'&&lens35)lens='35mm, close, waist-up';
     var fr='Frame: '+v('lens',lens)+', '+v('angle',angle(sel,row,f.tag))+(f.tag==='w'?MOTION:'');
     if(fl)fr+='; frame it wide, with open, uncluttered air around them, above each shoulder and beside the laptop, for blank floating slides added in post';
     L.push(fr+copyBit(sel));
@@ -481,8 +482,9 @@
     var cast=(L.Cast||'').replace(/^a real person, never a model;\s*/,''),cp=cast.split('; '),marks=cp.length>1&&/barely noticeable/.test(cp[0])?cp.shift().replace(/, barely noticeable/,''):'',sty=cp.join('; ').replace(/, shown as part of their day/,', simply part of their day');
     if(detail&&/^Home/.test(sel.setting||''))piece=piece.replace(/(camel|charcoal) wool coat/,'$1 merino sweater');
     if(detail)out.push('They wear '+piece+(brand?', a quiet, muted tint of our brand color':'')+(rest?', with '+rest:'')+(sty?'; '+sty:'')+(marks?'; '+marks:'')+'.');
-    else out.push('They wear '+piece+(neu?' in quiet neutrals':'')+(brand?', a quiet, muted tint of our brand color, never bright':'')+(rest?', with '+rest:'')+(fit?', '+fit:'')+', in tones that belong to the room, real fabric, lived in, no logos'+(sty?'; '+sty:'')+(marks?'; '+marks+', barely noticeable':'')+'.');
+    else out.push('They wear '+piece+(neu?' in quiet neutrals':'')+(brand?', a quiet, muted tint of our brand color, never bright; the brand color can be a small part of the outfit, glimpsed under a darker layer, it does not need to be the whole garment':'')+(rest?', with '+rest:'')+(fit?', '+fit:'')+', in tones that belong to the room, real fabric, lived in, no logos'+(sty?'; '+sty:'')+(marks?'; '+marks+', barely noticeable':'')+'.');
     if(!detail)out.push('A real person with an ordinary, characterful face, never a model; their true skin tone and undertones, deep skin keeping its texture and richness in shadow; their natural hair texture.');
+    if(!detail)out.push('Any outer layer, such as a cardigan, overshirt, blazer or coat, is a darker neutral: charcoal, soft black, deep olive or dark navy.');
     var pr=FM?'':L.Prop||'';if(pr&&!/^(none|only|nothing)/.test(pr))out.push('Also in frame, secondary: '+end(pr.split('; it tells')[0]));
     var cu=FM?'':L.Cup||'';if(cu&&!/^no /.test(cu))out.push(cap(end(cu.replace(/; at most 1/,''))));
     if(/^(In transit|Lobby|Hotel|Elevator)$/.test(sel.setting||''))out.push('The setting reads at a glance through the space itself: the seats, doors, windows and light; any sign is small, far back and soft.');
@@ -491,9 +493,14 @@
     var nds=0;li=li.filter(function(c){if(/no direct sun/.test(c)){nds++;return nds<2}return true});
     li.push(detail?'the hands are the brightest thing in the frame':'their face is the brightest thing in the frame');if(!/deep, rich shadow/.test(L.Light||''))li.push('the light is natural and motivated: it rakes across them and picks them out, and the space around them falls off naturally into soft shade');
     if(detail)li=li.map(function(c){return c.replace(' lifts the face',' lifts the hands')});
-    if(veh||/subway|platform|station/.test(sub))li=['the white overhead lights of the car, cabin or station are the key light: one pool of light catches their face and shoulders, raking from above and to one side, while the rest of the space falls off into soft shade','their face is the brightest thing in the frame'];
+    var hr=(function(){var m=sub.match(/at (\d+):(\d+) (a|p)\.m\./);if(!m)return 12;var h=+m[1];if(m[3]==='p'&&h<12)h+=12;return h+(+m[2])/60})(),under=/subway|underground|tunnel/.test(sub)||(FM&&/subway/.test(FM.pl));
+    var lowsun=!under&&(veh||/platform|station|gate|airport|lounge|ferry/.test(sub))&&((hr>=6.5&&hr<9.5)||(hr>=16.5&&hr<19.5));
+    var midday=!under&&(veh||/platform|station|gate|airport|lounge|ferry/.test(sub))&&!lowsun;
+    if(lowsun)li=['the overhead lights are off or dim; the only strong light is low '+(hr<12?'morning':'evening')+' sun through the window beside them, a single band of light falling across their face, shoulder and hands','the rest of the space sits in soft shade, still readable but a few stops darker','their face is the brightest thing in the frame'];
+    else if(midday)li=['bright, even midday daylight through the windows is the key light, softer and less directional, wrapping their face from one side','the space around them a little darker, never flat','their face is the brightest thing in the frame'];
+    else if(under)li=['the white overhead lights of the car, cabin or station are the key light: one pool of light catches their face and shoulders, raking from above and to one side, while the rest of the space falls off into soft shade','their face is the brightest thing in the frame'];
     var look=/daylight grade/.test(L.Look||'')?'natural, neutral daylight color':'natural, warm-neutral color, never golden or yellow';
-    if(veh||/subway|platform|station/.test(sub))look='true, neutral color, the way a camera sees white transit lighting: whites stay white, skin stays true, no yellow or golden cast';
+    if(veh||/subway|platform|station/.test(sub))look='true, neutral color, the way a camera sees white transit lighting: whites stay white, skin stays true, no yellow or golden cast';if(lowsun||midday)look='natural, neutral color, never golden or yellow';
     var fr=(L.Frame||'').split('; open space on one side')[0],frc=cl(fr);
     var copy=sel.copy&&sel.copy!=='None';
     if(FM&&FM.b!=='after')frc.push('their face is sharper than the laptop');
