@@ -61,7 +61,7 @@
     'Home':[['st','at the kitchen counter'],['s','at the dining table'],['so','on the sofa'],['so','in an armchair by a bookcase'],['le','on a window seat'],['st','at a breakfast bar'],['s','at a table in a sunroom'],['s','at a balcony table, the door open behind them'],['s','at the kitchen table'],['h','on a stool at the kitchen island'],['w','down the hallway at home, on the way out']],
     'Home office':[['s','at their desk by the window'],['s','at a desk in a converted spare room'],['st','at a standing desk'],['le','at the window ledge'],['s','at a desk in a garden studio'],['pe','on the edge of their desk'],['st','at the kitchen counter before heading to the desk'],['so','on a reading chair in the corner of the study']],
     'Café':[['s','at a café window table'],['h','at a tall café table'],['so','in a deep café armchair by the window'],['s','at a small marble table'],['s','on a long bench in a bakery café'],['s','at a café terrace table under an awning'],['h','on a stool at the coffee bar'],['s','at a table in a bookshop café'],['w','stepping out of a café door']],
-    'In transit':[['s','in a train seat by the window'],['s','at a quiet airport gate'],['so','in an airport lounge armchair'],['h','at a counter in a station café'],['s','at a train table seat'],['s','in a ferry lounge seat by the window'],['w','through a bright airport concourse'],['s','in a quiet carriage on a high-speed train'],['s','in the back seat of a car between meetings, the city passing in the window'],['w','up the stairs out of the subway, into the street'],['w','along a sunlit city sidewalk on the way to the meeting'],['s','in the back seat of a taxi, the partition and the street outside clearly visible'],['s','in a window seat on a city bus, the street sliding past'],['s','on a subway car bench, the doors and the platform lights beyond'],['st','on a train station platform as the train pulls in'],['s','at an airport gate, a plane parked beyond the tall windows']],
+    'In transit':[['s','in a train seat by the window'],['s','at a quiet airport gate'],['so','in an airport lounge armchair'],['h','at a counter in a station café'],['s','at a train table seat'],['s','in a ferry lounge seat by the window'],['w','through a bright airport concourse'],['s','in a quiet carriage on a high-speed train'],['s','in the back seat of a car between meetings, the city passing in the window'],['w','up the stairs out of the subway, into the street'],['w','along a sunlit neighborhood street on the way to the meeting, its local character in the buildings, trees and traffic; shop names and signs soft and unreadable'],['s','in the back seat of a taxi, the partition and the street outside clearly visible'],['s','in a window seat on a city bus, the street sliding past'],['s','on a subway car bench, the doors and the platform lights beyond'],['st','on a train station platform as the train pulls in'],['s','at an airport gate, a plane parked beyond the tall windows']],
     'Coworking':[['s','at a long communal table in a coworking space'],['h','at a tall table by the coworking coffee bar'],['so','on a lounge sofa in a coworking space'],['s','in a glass phone booth in a coworking space'],['pe','on a stool by the coworking window'],['st','at a standing bar along the coworking window'],['w','across a coworking floor'],['pr','in a small coworking meeting room, at a wall-mounted screen'],['s','in a quiet corner pod in a coworking space']],
     'Hotel':[['s','at the desk in a hotel room'],['so','in a hotel lobby armchair'],['h','at a tall table in a hotel lobby'],['s','at a table in a hotel café'],['le','on the window seat of a hotel room'],['w','through a hotel lobby'],['pr','in a hotel conference room, at a wall-mounted screen']]
   };
@@ -450,7 +450,7 @@
 
   /* ── lean prompt (Dec 2026 test): the engine still makes every decision; the prompt says each one once,
      as a photographer's brief. Rules the model already follows move to the review checklist. ── */
-  function leanPro(t,sel){
+  function leanPro(t,sel){var out0=false;
     var L={};t.split('\n').forEach(function(l){var m=l.match(/^([A-Z][A-Za-z ]+): ([\s\S]*)$/);if(m)L[m[1]]=m[2]});
     function cl(x){return (x||'').split('; ').map(function(c){return c.replace(/,\s*(never|not)\b[\s\S]*$/,'').trim()}).filter(function(c){return c&&!/^(never|no |not |unaware)/i.test(c)})}
     function cap(x){return x.charAt(0).toUpperCase()+x.slice(1)}
@@ -461,7 +461,7 @@
     sub=sub.replace(/; no face in frame/,'').replace(/; (any window (?:looks out on|may show) .*?(?:never a skyline|soft and secondary))(,)?/,function(m0,v1,c){view=v1;return c?',':''}).replace(/\s*,\s*,/g,',');
     sub=sub.replace(/, arms loosely folded(?=, the closed laptop)/,'');
     var FM=LASTMO&&LASTMO.fr&&!detail&&!portrait?LASTMO:null;
-    if(FM){var PLT={subway:'in a subway car',bus:'on a city bus',taxi:'in the back seat of a taxi',car:'in the back seat of a car',train:'on a train',platform:'on a train platform',gate:'at an airport gate, a plane parked beyond the tall windows',lounge:'in an airport lounge',plane:'in a window seat on a plane',ferry:'on a ferry',street:'on a city street'};
+    if(FM){var PLT={subway:'in a subway car',bus:'on a city bus',taxi:'in the back seat of a taxi',car:'in the back seat of a car',train:'on a train',platform:'on a train platform',gate:'at an airport gate, a plane parked beyond the tall windows',lounge:'in an airport lounge',plane:'in a window seat on a plane',ferry:'on a ferry',street:'on a real neighborhood street with its own local character: its architecture, materials, trees and traffic; shop names and signs soft and unreadable in the background'};
       var who=(sub.match(/^.*?build/)||[sub])[0],tier=(sub.match(/in a (?:major city|mid-size second city|regional town)/)||['in a major city'])[0],tm=(sub.match(/at \d[^,;]*$/)||[''])[0];
       if(/subway|taxi/.test(FM.pl))tier='in a major city';
       sub=who+', '+PLT[FM.pl]+', '+tier+(tm?', '+tm:'');view=''}
@@ -470,8 +470,16 @@
     if(/subway|taxi/.test(sub))sub=sub.replace(/in a (?:mid-size second city|regional town)(?:, the space modern and well equipped)?/,'in a major city');
     if(veh){sub=sub.replace(/(in a (?:major city|mid-size second city|regional town)(?:, the space modern and well equipped)?), .*?, (at \d)/,'$1, settled into the seat, the closed laptop on their lap, $2');view=''}
     if(sel.setting==='In transit'&&/platform|gate|subway|stairs/.test(sub))view='';
+    var CITY={major:['London','Dublin','New York','Chicago','Toronto','San Francisco','Sydney','Singapore','Berlin','Amsterdam'],second:['Portland, Maine','Edinburgh','Manchester','Melbourne','Montreal','Austin','Lisbon','Copenhagen']};
+    if(/neighborhood street/.test(sub)){var tr=/mid-size second city/.test(sub)?'second':/regional town/.test(sub)?null:'major';
+      if(!tr){sub=sub.replace(/on a real neighborhood street with its own local character: its architecture, materials, trees and traffic; shop names and signs soft and unreadable in the background/,'on the main street of the town center, its civic buildings, brick and stone, shop names and signs soft and unreadable').replace(/along a sunlit neighborhood street on the way to the meeting, its local character in the buildings, trees and traffic; shop names and signs soft and unreadable/,'along the sunlit main street of the town center on the way to the meeting, shop names and signs soft and unreadable')}
+      if(tr){var cy=keep('city',function(){return one(CITY[tr])});if(CITY[tr].indexOf(cy)<0){cy=one(CITY[tr]);R.city=cy}
+        var S1='on a real neighborhood street with its own local character: its architecture, materials, trees and traffic; shop names and signs soft and unreadable in the background',S2='along a sunlit neighborhood street on the way to the meeting, its local character in the buildings, trees and traffic; shop names and signs soft and unreadable';
+        sub=sub.split(S1).join('on a street in the civic center of '+cy).split(S2).join('walking through the civic center of '+cy+' on the way to the meeting').replace(/,? ?in a (?:major city|mid-size second city)/,'');
+        view='';out0=true}}
     var out=[];
     out.push(open+end(sub));
+    if(typeof out0!=='undefined'&&out0)out.push('The city reads through the street itself: its architecture, stone and brick, paving, trees, buses and taxis, light and weather; never a famous landmark at the center of the frame; shop names and signs stay soft and unreadable.');
     var mo=FM?[]:cl(L.Moment).filter(function(c){return !/setting tells|nothing in their hands|^at ease in their own space/.test(c)});
     if(mo.length)out.push(cap(end(mo.join(', '))));
     if(FM){var BEAT={before:'Just before the win: a held breath, focused and ready, leaning toward what comes next; the feeling is potential.',during:'In the flow: the work is so easy it is second nature, and they have forgotten where they are; the feeling is ease and quiet command.',after:'Just after the win: the release, shoulders down; the feeling is quiet pride and hope.'};
@@ -487,7 +495,7 @@
     if(!detail)out.push('Any outer layer, such as a cardigan, overshirt, blazer or coat, is a darker neutral: charcoal, soft black, deep olive or dark navy.');
     var pr=FM?'':L.Prop||'';if(pr&&!/^(none|only|nothing)/.test(pr))out.push('Also in frame, secondary: '+end(pr.split('; it tells')[0]));
     var cu=FM?'':L.Cup||'';if(cu&&!/^no /.test(cu))out.push(cap(end(cu.replace(/; at most 1/,''))));
-    if(/^(In transit|Lobby|Hotel|Elevator)$/.test(sel.setting||''))out.push('The setting reads at a glance through the space itself: the seats, doors, windows and light; any sign is small, far back and soft.');
+    if(!out0&&/^(In transit|Lobby|Hotel|Elevator)$/.test(sel.setting||''))out.push('The setting reads at a glance through the space itself: the seats, doors, windows and light; any sign is small, far back and soft.');
     if(view)out.push(cap(end(view.replace('never a skyline','not a skyline'))));
     var li=cl(L.Light).filter(function(c){return !/^their face turned toward it$|brightest skin|catchlight|screen adds|falls a stop darker|^a window glows behind them/.test(c)}),seen={};li=li.filter(function(c){var k=c.slice(0,24);if(seen[k])return false;seen[k]=1;return true});
     var nds=0;li=li.filter(function(c){if(/no direct sun/.test(c)){nds++;return nds<2}return true});
