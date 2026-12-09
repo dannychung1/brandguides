@@ -342,13 +342,13 @@
   var DRINK_GO=['a latte in a plain paper cup with a lid, no logo','an iced coffee in a clear to-go cup with ice, no logo','an iced matcha latte in a clear to-go cup, no logo','a flat white in a reusable ceramic travel cup','a cold brew in a clear to-go cup, no logo','a tea in a plain paper cup with a lid, no logo'];
   /* depth: 6 treatments with set shares, so a series never looks the same; never the same one twice in a row */
   var LASTDEPTH=null;
-  var DEPTH=[['clean','from eye level, a clean frame with nothing in front of them; the depth comes from the room falling softly out of focus behind them',30],
-    ['edge','with only a sliver of a soft, out-of-focus laptop corner, glass or chair back at the very edge of the frame',20],
-    ['big','past a large, very soft, out-of-focus foreground: a colleague’s shoulder or back filling about a third of the frame, the person sharp beyond it',15],
-    ['shoulder','over a colleague’s shoulder, the colleague soft in the near foreground, the professional sharp',15],
-    ['glass','through a glass wall or an open doorway, a few faint, soft reflections on the glass, the professional clear and sharp',10],
-    ['angle','from a slight low angle, looking up a little, giving them quiet stature, nothing in front of them',5],
-    ['high','from a high angle, looking down into the moment, nothing in front of them',5]];
+  var DEPTH=[['clean','from eye level, a clean frame with nothing in front of them; the depth comes from the room falling softly out of focus behind them',22],
+    ['edge','with only a sliver of a soft, out-of-focus laptop corner, glass or chair back at the very edge of the frame',18],
+    ['big','past a large, very soft, out-of-focus foreground: a colleague’s shoulder or back filling about a third of the frame, the person sharp beyond it',12],
+    ['shoulder','over a colleague’s shoulder, the colleague soft in the near foreground, the professional sharp',12],
+    ['glass','through a glass wall or an open doorway, a few faint, soft reflections on the glass, the professional clear and sharp',8],
+    ['angle','from a slight low angle, looking up a little, giving them quiet stature, nothing in front of them',8],
+    ['high','from just above eye level, looking down a little into the moment, close and intimate, nothing in front of them',20]];
   function depthPool(sel,tag){var d=DEPTH.slice();if(tag==='w')d=d.filter(function(x){return /^(clean|edge|angle)$/.test(x[0])});if(sel.shot==='Close-up')d=d.filter(function(x){return x[0]!=='big'});if(sel.shot==='Wide shot')d=d.map(function(x){return x[0]==='big'?[x[0],x[1],3]:x});return d}
 
 
@@ -572,7 +572,7 @@
     B.push('Feel: candid and unposed, '+(stage?'the moment the room is with them':facet==='Product'?'the quiet moment the work comes together':'the moment the idea lands')+', as if the photographer simply happened to be there; honest, warm and a little imperfect.');
     return B.join('\n')}
   /* ── model routing: GPT Image 2.5 Flare by default; a gaze-critical moment also gets a Gemini variant ── */
-  AD.modelHint=function(facet,sel){var m=LASTMO,g=(m&&m.g)||'',crit=facet==='Professional'&&sel.style!=='Portrait'&&!!g&&!/^(the screen|each other|ahead|inward|eyes closed|out |down|the lens|into the lens)/.test(g)&&/beyond|across|arriving|the building|the people|the room|the client|the door|through|the platform|the window|their colleague|the colleague|the stage|the audience|the gate|the water/.test(g);
+  AD.modelHint=function(facet,sel){var m=LASTMO,g=(m&&m.g)||'',crit=facet==='Professional'&&sel.style!=='Portrait'&&!!g&&!/^(the screen|each other|ahead|inward|eyes closed|out |down|the lens|into the lens)/.test(g)&&/beyond|across|through|the building|the window|the water/.test(g);
     return {model:'gpt-image-2.5-flare',label:'GPT Image 2.5 Flare',alt:crit?'gemini-3.1-flash-image':null,altLabel:crit?'Gemini 3.1 Flash':null,why:crit?'the eyes need to land on '+g.replace(/,.*$/,'')+'; GPT Image often looks elsewhere':''}};
   AD.buildFull=function(facet,sel){LIGHTCTX=null;var t=build(facet,sel);return /^Image: /.test(t)?t:trimLines(t)};
   AD.build=function(facet,sel){var t=AD.buildFull(facet,sel);if(/^Image: /.test(t)||AD.LEAN===false)return t;if(facet==='Professional')return leanPro(t,sel);if(facet==='Product'||(facet==='Presentation'&&/^(Stage|Across the table)$/.test(sel.layout||'')))return leanPeople(t,sel,facet);return t};
