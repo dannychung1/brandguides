@@ -148,7 +148,7 @@
     ];
     FIELDS.forEach(function(fd){if(fd[4]!=='range')sel[fd[0]]=fd[2][0]});
     var FRAME={'Portrait':['Portrait','Soft light, plain wall','portrait'],'Close-up':['Close-up','Face and shoulders','face'],'Medium shot':['Medium','Waist up','person'],'Over the shoulder':['Over the shoulder','Their view, from behind','co_present'],'Point of view':['Point of view','Through their eyes','visibility'],'Lifestyle':['Lifestyle','Screen turned to camera','laptop_chromebook'],'Two-shot':['Two-shot','With a colleague','group'],'Screen close-up':['Close-up','Screen and hands','touch_app'],'Brand graphic space':['Brand graphic','Blank 3D render','deployed_code'],'Wide shot':['Wide','Whole person, room','panorama']};
-    var SHOW={ground:{Light:'Light, Gallery Grey',Dark:'Dark, Base Blue',Sampled:'From your slide'},copy:{None:'No',Yes:'Yes'},slides:{Attached:'I will attach them',Blank:'Leave blank, add later'},length:{Full:'ChatGPT',Short:'Figma'},facet:{Professional:'A professional',Product:'Our product',Presentation:'Slides'},shot:{Portrait:'Close-up',Working:'At work',Together:'With a colleague',Environmental:'Wide'},light:{'Hard sun':'Bright sun','Soft window':'Window light'},role:{'Consultants & analysts':'Consulting'},layout:{'Fanned deck':'Strip','Stacked deck':'Front stack','Single slide':'Floating single','Fanned':'Strip','Stacked':'Front stack','Floating':'Floating multiple','Flying':'Strip','Exploded':'Front stack'}};
+    var SHOW={ground:{Light:'Light, Gallery Grey',Dark:'Dark, Base Blue',Sampled:'From your slide'},copy:{None:'No',Yes:'Yes'},slides:{Attached:'I will attach them',Blank:'Leave blank, add later'},length:{Full:'Gemini',Short:'Figma'},facet:{Professional:'A professional',Product:'Our product',Presentation:'Slides'},shot:{Portrait:'Close-up',Working:'At work',Together:'With a colleague',Environmental:'Wide'},light:{'Hard sun':'Bright sun','Soft window':'Window light'},role:{'Consultants & analysts':'Consulting'},layout:{'Fanned deck':'Strip','Stacked deck':'Front stack','Single slide':'Floating single','Fanned':'Strip','Stacked':'Front stack','Floating':'Floating multiple','Flying':'Strip','Exploded':'Front stack'}};
     function lab(k,v){var t=(SHOW[k]&&SHOW[k][v])||v;return t.charAt(0).toUpperCase()+t.slice(1)}
     var form=bd.querySelector('.bd-form'),out=bd.querySelector('.bd-out pre'),note=bd.querySelector('.bd-note');
     var HERO=[['Professional','A pro'],['Product','Our product'],['Presentation','Our slides']];
@@ -166,22 +166,22 @@
     var meta=el('div','bd-meta'),metaL=el('span','bd-meta-l','Click the prompt to edit it.'),tagE=el('span','bd-edited'),rs=el('button','bd-reset','Reset edits'),cnt=el('span','bd-count');
     tagE.hidden=true;rs.type='button';tagE.appendChild(rs);metaL.appendChild(tagE);meta.appendChild(metaL);meta.appendChild(cnt);
     var bar=el('div','bd-bar'),seg=el('div','bd-dest');seg.setAttribute('role','radiogroup');seg.setAttribute('aria-label','Where is this prompt going?');
-    var LEN=[['Full','ChatGPT'],['Short','Figma']];
+    var LEN=[['Full','Gemini'],['Short','Figma']];
     var lenBtns=LEN.map(function(l){var b=el('button','bd-dest-b',esc(l[1]));b.type='button';b.dataset.v=l[0];b.setAttribute('role','radio');b.addEventListener('click',function(){sel.length=l[0];syncLen();render()});seg.appendChild(b);return b});
     var cpy=el('button','bd-btn','Copy');cpy.type='button';
     var go=el('a','bd-btn bd-go');go.target='_blank';go.rel='noopener';
     var acts=el('div','bd-bar-acts');acts.appendChild(cpy);acts.appendChild(go);bar.appendChild(seg);bar.appendChild(acts);
-    var TIP0='<strong>Pro tip:</strong> In Figma, draw the frame at your final ratio first, and use the GPT Image 2.5 Flare model.';var tip=el('p','bd-tip',TIP0);outEl.appendChild(meta);outEl.appendChild(bar);outEl.appendChild(tip);
-    var GO_GPT='Open in ChatGPT <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>';
+    var TIP0='<strong>Pro tip:</strong> In Figma, draw the frame at your final ratio first, and use the Gemini image model (Nano Banana).';var tip=el('p','bd-tip',TIP0);outEl.appendChild(meta);outEl.appendChild(bar);outEl.appendChild(tip);
+    var GO_GPT='Copy and open Gemini <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>';
     function isGpt(){return sel.length!=='Short'}
     function promptText(){return out.innerText.replace(/\s+$/,'')}
-    function setHref(t){if(isGpt())go.href='https://chatgpt.com/?q='+encodeURIComponent('Create an image: '+t);else go.removeAttribute('href')}
+    function setHref(t){if(isGpt())go.href='https://gemini.google.com/app';else go.removeAttribute('href')}
     function syncLen(){lenBtns.forEach(function(b){var on=b.dataset.v===sel.length;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',on)});cpy.hidden=!isGpt();tip.hidden=isGpt();clearTimeout(go._t);go.innerHTML=isGpt()?GO_GPT:'Copy for Figma';go.setAttribute('role',isGpt()?'link':'button');go.classList.remove('is-done')}
     function clip(t){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(function(){fb(t)})}else fb(t)}
     function fb(t){var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:-1000px;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(x){}ta.remove()}
     function flash(btn,label,restore){clearTimeout(btn._t);btn.textContent=label;btn.classList.add('is-done');btn._t=setTimeout(function(){btn.innerHTML=restore;btn.classList.remove('is-done')},1200)}
     cpy.addEventListener('click',function(){clip(promptText());flash(cpy,'Copied','Copy')});
-    go.addEventListener('click',function(e){var t=promptText();clip(t);if(isGpt()){setHref(t);flash(go,'Opening ChatGPT\u2026',GO_GPT)}else{e.preventDefault();flash(go,'Copied','Copy for Figma')}});
+    go.addEventListener('click',function(e){var t=promptText();if(isGpt()){clip('Create an image: '+t);setHref(t);flash(go,'Copied \u00b7 paste in Gemini',GO_GPT)}else{clip(t);e.preventDefault();flash(go,'Copied','Copy for Figma')}});
     syncLen();
     var ddOpen=null;
     document.addEventListener('mousedown',function(e){if(ddOpen&&!ddOpen.el.contains(e.target))ddOpen.close()});
@@ -315,7 +315,7 @@
     function setEdited(on){if(tag)tag.hidden=!on}
     var hint=el('p','bd-hint');hint.hidden=true;var cb=out.parentNode;cb.parentNode.insertBefore(hint,cb);
     var userH='';out.addEventListener('focus',function(){userH=out.style.height;if(out.offsetHeight<400)out.style.height='400px'});out.addEventListener('blur',function(){if(out.style.height==='400px')out.style.height=userH});
-    function showCount(t){var over=sel.length==='Short'&&t.length>6000;cnt.classList.toggle('is-over',over);cnt.textContent=(sel.length==='Short'?'Figma prompt':'ChatGPT prompt')+' \u00b7 '+t.length.toLocaleString()+(sel.length==='Short'?' / 6,300':'')+' characters'+(over?' \u00b7 Figma will cut off the end':'')}
+    function showCount(t){var over=sel.length==='Short'&&t.length>6000;cnt.classList.toggle('is-over',over);cnt.textContent=(sel.length==='Short'?'Figma prompt':'Gemini prompt')+' \u00b7 '+t.length.toLocaleString()+(sel.length==='Short'?' / 6,300':'')+' characters'+(over?' \u00b7 Figma will cut off the end':'')}
     out.addEventListener('input',function(){setEdited(true);showCount(out.innerText.trim());setHref(out.innerText.trim())});
     if(reset)reset.addEventListener('click',render);
     function sync(){
