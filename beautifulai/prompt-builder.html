@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Image prompt builder — Beautiful.ai Brand Guidelines</title>
-<meta name="description" content="Build an on-brand image prompt for Gemini or Figma.">
+<meta name="description" content="Build an on-brand image prompt for any image model.">
 <link rel="stylesheet" href="colors_and_type.css?v=213">
 <link rel="stylesheet" href="styles.css?v=213">
 <link rel="stylesheet" href="photography.css?v=200">
@@ -94,7 +94,7 @@ html body .pb-main .bd-frame .bd-frame-i{font-size:28px;margin-bottom:2px}
 html body .pb-main .bd-out{gap:var(--space-4,16px)}
 html body .pb-main .bd-out .copy-block pre{height:150px}
 }
-/* action bar: a clean stack, never a Z wrap */
+/* action bar: a clean stack, never a Z wrap */ html body .pb-main .bd-out .bd-any{margin:calc(-1 * var(--space-2,8px)) 0 0;font-size:13px;line-height:1.4;color:var(--color-neutral-lighter);text-align:center}
 html body .pb-main .bd-bar{display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:var(--space-3,12px)}
 html body .pb-main .bd-bar .bd-dest{align-self:flex-start}
 html body .pb-main .bd-bar .bd-bar-acts{display:flex;flex-wrap:nowrap;gap:var(--space-2,8px);width:100%;margin:0}
@@ -156,7 +156,7 @@ html body .pb-main .bd-go.swap-l{animation:goL .45s var(--ease-standard)}
     
     
         <div class="bd" id="make" data-builder data-nav-label="Image prompt builder">
-      <div class="bd-head"><div class="bd-title"><h3 class="bd-name">Image prompt builder</h3><span class="bd-sub">Pick the details, then send the prompt to Gemini or Figma.</span></div><div class="bd-actions"><button type="button" class="bd-remix"><span class="material-symbols-outlined" aria-hidden="true">shuffle</span>Surprise me</button></div></div>
+      <div class="bd-head"><div class="bd-title"><h3 class="bd-name">Image prompt builder</h3><span class="bd-sub">Pick the details, then copy the prompt into any image model.</span></div><div class="bd-actions"><button type="button" class="bd-remix"><span class="material-symbols-outlined" aria-hidden="true">shuffle</span>Surprise me</button></div></div>
       <div class="bd-body">
         <div class="bd-form"></div>
         <div class="bd-out">
@@ -183,7 +183,7 @@ Keep every word, number, chart and photo identical.</pre></div></div></div></div
 <script src="ad-data.js?v=270"></script>
 <script src="ad-moments.js?v=5"></script>
 <script src="ad-v3.js?v=44"></script>
-<script src="ad-gallery.js?v=242"></script>
+<script src="ad-gallery.js?v=243"></script>
 <script src="copy-block.js?v=131"></script>
 <script src="site-reveal.js?v=1"></script>
 <script>
@@ -248,7 +248,7 @@ Keep every word, number, chart and photo identical.</pre></div></div></div></div
   </div>
 </dialog>
 <script>(function(){var d=document.getElementById("pbOb"),how=document.getElementById("pbHow");if(!d||!d.showModal)return;
-var STEPS=[["Choose your hero","A pro, our product or our slides."],["Choose the scene","Pick the details, then copy the prompt into Gemini or Figma."],["Check and upscale","Look at 200%. Fix small tells, then upscale."],["Place your screens","Attach your slide and run the second prompt."]];
+var STEPS=[["Choose your hero","A pro, our product or our slides."],["Choose the scene","Pick the details, then copy the prompt into any image model."],["Check and upscale","Look at 200%. Fix small tells, then upscale."],["Place your screens","Attach your slide and run the second prompt."]];
 var V=[].slice.call(d.querySelectorAll("video")),bars=[].slice.call(d.querySelectorAll(".ob-bar i")),cnt=d.querySelector(".ob-count"),T=d.querySelector("h2"),X=d.querySelector(".ob-tx"),back=d.querySelector(".ob-back"),next=d.querySelector(".ob-next"),i=0,rm=matchMedia("(prefers-reduced-motion: reduce)").matches,KEY="bai-pb-onboarded";
 function set(n){i=n;T.textContent=STEPS[i][0];X.textContent=STEPS[i][1];cnt.textContent=(i+1)+" of 4";bars.forEach(function(b,j){b.classList.toggle("done",j<=i)});back.hidden=i===0;var last=i===3;next.textContent=last?"Start building":"Next";next.classList.toggle("go",last);
 V.forEach(function(v,j){var on=j===i;v.classList.toggle("on",on);if(on){if(v.preload==="none")v.preload="auto";v.currentTime=0;if(!rm){var p=v.play();if(p&&p.catch)p.catch(function(){})}}else v.pause();if(j===i+1&&v.preload==="none")v.preload="auto"})}

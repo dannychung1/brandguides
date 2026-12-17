@@ -127,7 +127,7 @@
   var bd=document.querySelector('[data-builder]');
   if(bd){
     if(AD.hold)AD.hold();
-    var sel={facet:'Professional',pshot:'Over the shoulder',length:'Full',slides:'Blank',tool:'GPT Image',role:'Marketing',gender:'Female',age:'30s',build:'Average',race:'South Asian',shot:'Medium shot',setting:'Office',accent:'Agency Azul',wardrobe:'Any',copy:'None',float:'No',panels:3,style:'Candid',action:AD.ACTIONS[0],accentItem:AD.ACCENT_ITEMS[0],feature:'Create with AI',layout:'Floating',ground:'Light'};
+    var sel={facet:'Professional',pshot:'Over the shoulder',slides:'Blank',tool:'GPT Image',role:'Marketing',gender:'Female',age:'30s',build:'Average',race:'South Asian',shot:'Medium shot',setting:'Office',accent:'Agency Azul',wardrobe:'Any',copy:'None',float:'No',panels:3,style:'Candid',action:AD.ACTIONS[0],accentItem:AD.ACCENT_ITEMS[0],feature:'Create with AI',layout:'Floating',ground:'Light'};
     var FIELDS=[
       ['role','Role',Object.keys(AD.ROLES),'Professional Product Presentation','select'],
       ['gender','Gender',['Male','Female','Other'],'Professional Product Presentation','select'],
@@ -148,7 +148,7 @@
     ];
     FIELDS.forEach(function(fd){if(fd[4]!=='range')sel[fd[0]]=fd[2][0]});
     var FRAME={'Portrait':['Portrait','Soft light, plain wall','portrait'],'Close-up':['Close-up','Face and shoulders','face'],'Medium shot':['Medium','Waist up','person'],'Over the shoulder':['Over the shoulder','Their view, from behind','co_present'],'Point of view':['Point of view','Through their eyes','visibility'],'Lifestyle':['Lifestyle','Screen turned to camera','laptop_chromebook'],'Two-shot':['Two-shot','With a colleague','group'],'Screen close-up':['Close-up','Screen and hands','touch_app'],'Brand graphic space':['Brand graphic','Blank 3D render','deployed_code'],'Wide shot':['Wide','Whole person, room','panorama']};
-    var SHOW={ground:{Light:'Light, Gallery Grey',Dark:'Dark, Base Blue',Sampled:'From your slide'},copy:{None:'No',Yes:'Yes'},slides:{Attached:'I will attach them',Blank:'Leave blank, add later'},length:{Full:'Gemini',Short:'Figma'},facet:{Professional:'A professional',Product:'Our product',Presentation:'Slides'},shot:{Portrait:'Close-up',Working:'At work',Together:'With a colleague',Environmental:'Wide'},light:{'Hard sun':'Bright sun','Soft window':'Window light'},role:{'Consultants & analysts':'Consulting'},layout:{'Fanned deck':'Strip','Stacked deck':'Front stack','Single slide':'Floating single','Fanned':'Strip','Stacked':'Front stack','Floating':'Floating multiple','Flying':'Strip','Exploded':'Front stack'}};
+    var SHOW={ground:{Light:'Light, Gallery Grey',Dark:'Dark, Base Blue',Sampled:'From your slide'},copy:{None:'No',Yes:'Yes'},slides:{Attached:'I will attach them',Blank:'Leave blank, add later'},facet:{Professional:'A professional',Product:'Our product',Presentation:'Slides'},shot:{Portrait:'Close-up',Working:'At work',Together:'With a colleague',Environmental:'Wide'},light:{'Hard sun':'Bright sun','Soft window':'Window light'},role:{'Consultants & analysts':'Consulting'},layout:{'Fanned deck':'Strip','Stacked deck':'Front stack','Single slide':'Floating single','Fanned':'Strip','Stacked':'Front stack','Floating':'Floating multiple','Flying':'Strip','Exploded':'Front stack'}};
     function lab(k,v){var t=(SHOW[k]&&SHOW[k][v])||v;return t.charAt(0).toUpperCase()+t.slice(1)}
     var form=bd.querySelector('.bd-form'),out=bd.querySelector('.bd-out pre'),note=bd.querySelector('.bd-note');
     var HERO=[['Professional','A pro'],['Product','Our product'],['Presentation','Our slides']];
@@ -165,24 +165,18 @@
     var outEl=bd.querySelector('.bd-out');
     var meta=el('div','bd-meta'),metaL=el('span','bd-meta-l','Click the prompt to edit it.'),tagE=el('span','bd-edited'),rs=el('button','bd-reset','Reset edits'),cnt=el('span','bd-count');
     tagE.hidden=true;rs.type='button';tagE.appendChild(rs);metaL.appendChild(tagE);meta.appendChild(metaL);meta.appendChild(cnt);
-    var bar=el('div','bd-bar'),seg=el('div','bd-dest');seg.setAttribute('role','radiogroup');seg.setAttribute('aria-label','Where is this prompt going?');
-    var LEN=[['Full','Gemini'],['Short','Figma']];
-    var lenBtns=LEN.map(function(l){var b=el('button','bd-dest-b',esc(l[1]));b.type='button';b.dataset.v=l[0];b.setAttribute('role','radio');b.addEventListener('click',function(){sel.length=l[0];syncLen();render()});seg.appendChild(b);return b});
-    var cpy=el('button','bd-btn','Copy');cpy.type='button';
-    var go=el('a','bd-btn bd-go');go.target='_blank';go.rel='noopener';
-    var acts=el('div','bd-bar-acts');acts.appendChild(cpy);acts.appendChild(go);bar.appendChild(seg);bar.appendChild(acts);
-    var TIP0='<strong>Pro tip:</strong> In Figma, draw the frame at your final ratio first, and use the Gemini image model (Nano Banana).';var tip=el('p','bd-tip',TIP0);outEl.appendChild(meta);outEl.appendChild(bar);outEl.appendChild(tip);
-    var GO_GPT='Copy and open Gemini <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>';
-    function isGpt(){return sel.length!=='Short'}
+    var bar=el('div','bd-bar');
+    var go=el('button','bd-btn bd-go','Copy prompt');go.type='button';
+    var acts=el('div','bd-bar-acts');acts.appendChild(go);bar.appendChild(acts);
+    var any=el('p','bd-any','Written for any image model.');
+    var TIP0='<strong>Pro tip:</strong> Set your final aspect ratio before you generate.';var tip=el('p','bd-tip',TIP0);outEl.appendChild(meta);outEl.appendChild(bar);outEl.appendChild(any);outEl.appendChild(tip);
     function promptText(){return out.innerText.replace(/\s+$/,'')}
-    function setHref(t){if(isGpt())go.href='https://gemini.google.com/app';else go.removeAttribute('href')}
-    function syncLen(){lenBtns.forEach(function(b){var on=b.dataset.v===sel.length;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',on)});cpy.hidden=!isGpt();tip.hidden=isGpt();clearTimeout(go._t);go.innerHTML=isGpt()?GO_GPT:'Copy for Figma';go.setAttribute('role',isGpt()?'link':'button');go.classList.remove('is-done')}
+    function setHref(){}
+    function syncLen(){}
     function clip(t){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(function(){fb(t)})}else fb(t)}
     function fb(t){var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:-1000px;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(x){}ta.remove()}
     function flash(btn,label,restore){clearTimeout(btn._t);btn.textContent=label;btn.classList.add('is-done');btn._t=setTimeout(function(){btn.innerHTML=restore;btn.classList.remove('is-done')},1200)}
-    cpy.addEventListener('click',function(){clip(promptText());flash(cpy,'Copied','Copy')});
-    go.addEventListener('click',function(e){var t=promptText();if(isGpt()){clip('Create an image: '+t);setHref(t);flash(go,'Copied \u00b7 paste in Gemini',GO_GPT)}else{clip(t);e.preventDefault();flash(go,'Copied','Copy for Figma')}});
-    syncLen();
+    go.addEventListener('click',function(){clip(promptText());flash(go,'Copied','Copy prompt')});
     var ddOpen=null;
     document.addEventListener('mousedown',function(e){if(ddOpen&&!ddOpen.el.contains(e.target))ddOpen.close()});
     function makeDD(fd,onPick){
@@ -278,7 +272,7 @@
       rows.forEach(function(r){r.hidden=!(r._show==='all'||r._show.split(' ').indexOf(sel.facet)>-1)});var flOn=sel.facet==='Professional'&&sel.float!=='No',NOFL={};if(NOFL[sel.shot])sel.shot='Medium shot';rows.forEach(function(r){if(r._fd[0]==='panels'){r.hidden=!flOn;r._range.value=sel.panels;r._rout.textContent=sel.panels;r._rout.textContent=sel.panels+(sel.float==='UI'?(sel.panels>1?' panels':' panel'):(sel.panels>1?' slides':' slide'))}});if(flOn&&sel.copy!=='None')sel.copy='None';rows.forEach(function(r){if(r._fd[0]!=='copy')return;if(flOn&&sel.facet==='Professional')r.hidden=true;r._chips.querySelectorAll('.gv-chip').forEach(function(c){var on=c.dataset.v===sel.copy;c.classList.toggle('is-on',on);c.setAttribute('aria-pressed',on)})});rows.forEach(function(r){if(r._fd[0]!=='shot')return;r._chips.querySelectorAll('.gv-chip').forEach(function(c){c.style.display=NOFL[c.dataset.v]?'none':'';var on=c.dataset.v===sel.shot;c.classList.toggle('is-on',on);c.setAttribute('aria-pressed',on)})});
       if(sel.style==='Detail'&&sel.float!=='No')sel.float='No';rows.forEach(function(r){var k=r._fd[0];if(k==='ground')r.hidden=!((sel.facet==='Product'&&sel.pshot==='Brand graphic space')||(sel.facet==='Presentation'&&sel.layout==='Brand graphic space'));if(k==='light'&&sel.facet==='Product'&&sel.pshot==='Brand graphic space')r.hidden=true;if(/^(role|gender|age|race|build)$/.test(k)&&((sel.facet==='Presentation'&&!/^(Stage|Across the table)$/.test(sel.layout))||(sel.facet==='Product'&&sel.pshot==='Brand graphic space')))r.hidden=true;if(sel.facet==='Professional'&&sel.style==='Detail'&&(k==='float'||k==='panels'||k==='prop'))r.hidden=true;if(k==='float'&&r._chips)r._chips.querySelectorAll('.gv-chip').forEach(function(c){var on=c.dataset.v===sel.float;c.classList.toggle('is-on',on);c.setAttribute('aria-pressed',on)})});
       if(typeof sRow!=='undefined')sRow.hidden=!(sel.ground==='Sampled'&&((sel.facet==='Presentation'&&sel.layout==='Brand graphic space')||(sel.facet==='Product'&&sel.pshot==='Brand graphic space')));
-      var t=AD.build(sel.facet,sel,sel.length==='Short'?'Short':'GPT Image');if(AD.modelHint&&typeof tip!=='undefined'){var mh=AD.modelHint(sel.facet,sel);tip.innerHTML=mh.alt?'<strong>Pro tip:</strong> In Figma, draw the frame at your final ratio first, and use GPT Image 2.5 Flare. In this scene the eyes need to land on something specific; if they miss, try '+mh.altLabel+'.':TIP0}
+      var t=AD.build(sel.facet,sel);
       var one=false;if(one){var PL='Slides: use the attached images, our real slides, as the slide faces, 1 per face, in the order attached, with the first on the front face. Use only as many faces as there are slides. Apply each slide with only a perspective transform, pinned to its face\u2019s 4 corners and kept exactly 16:9. Never redraw, stretch, squeeze or crop a slide, and keep every word, number, chart and photo identical.';var t0=t;t=t.replace(/Every slide face is plain white and evenly lit, ready for real slides to be placed in post\.?/,PL);if(t===t0)t=t+'\n'+PL;t=t.replace(/,? ?blank white slide faces?/gi,' slide faces').replace(/Never include: writing, words, letters, numbers or logos anywhere in the frame\.?/,'Never add writing, words, letters, numbers or logos anywhere outside the attached slides.')}
       paintVars(t);setEdited(false);showCount(t);
       hint.hidden=true;var fl=sel.facet==='Professional'&&sel.float!=='No',two=fl||sel.facet==='Presentation'||sel.facet==='Product';var s1=bd.querySelector('.bd-step1');if(s1){s1.hidden=!two;if(one){s1.querySelector('.eyebrow').textContent='1 step: make the scene with your slides';s1.querySelector('.bd-step-tx').textContent='Attach your slides first, each as its own image and in order. Then run this prompt, which builds the scene and places them.';}else{s1.querySelector('.eyebrow').textContent='Step 2: make the scene';}if(!one)s1.querySelector('.bd-step-tx').textContent=fl?'Run this prompt to make the scene with open space for your '+(sel.float==='UI'?'UI':'slides')+'. Check it, then keep it for step 4.':sel.facet==='Product'?'Run this prompt to make the scene with blank screens. Check it, then keep it for step 4.':'Run this prompt to make the scene with blank slide faces. Check it, then keep it for step 4.'}var rl=bd.querySelector('.bd-real');if(rl){rl.hidden=one||!two;if(fl){var pr=rl.querySelector('.rp-row[data-for="Professional"]');if(pr){pr.querySelector('.eyebrow').textContent=sel.float==='UI'?'Place floating UI':'Place floating slides';pr.querySelector('pre').textContent=AD.place(sel)}}[].forEach.call(rl.querySelectorAll('.rp-row[data-for]'),function(r){r.hidden=r.getAttribute('data-for')!==sel.facet})}
@@ -315,7 +309,7 @@
     function setEdited(on){if(tag)tag.hidden=!on}
     var hint=el('p','bd-hint');hint.hidden=true;var cb=out.parentNode;cb.parentNode.insertBefore(hint,cb);
     var userH='';out.addEventListener('focus',function(){userH=out.style.height;if(out.offsetHeight<400)out.style.height='400px'});out.addEventListener('blur',function(){if(out.style.height==='400px')out.style.height=userH});
-    function showCount(t){var over=sel.length==='Short'&&t.length>6000;cnt.classList.toggle('is-over',over);cnt.textContent=(sel.length==='Short'?'Figma prompt':'Gemini prompt')+' \u00b7 '+t.length.toLocaleString()+(sel.length==='Short'?' / 6,300':'')+' characters'+(over?' \u00b7 Figma will cut off the end':'')}
+    function showCount(t){cnt.classList.remove('is-over');cnt.textContent=t.length.toLocaleString()+' characters'}
     out.addEventListener('input',function(){setEdited(true);showCount(out.innerText.trim());setHref(out.innerText.trim())});
     if(reset)reset.addEventListener('click',render);
     function sync(){
