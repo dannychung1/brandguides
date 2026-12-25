@@ -24,8 +24,8 @@ The people and light rules match the `brand-photo-director` template's checklist
 
 ## The light
 
-11. **Lit by accident.** One real source plus ambient fill, landing on the person. The face is the brightest thing in the frame, with real dynamic range: a lit side and a shadow side that stays readable.
-12. **Red flags, fail:** high-key and evenly lit (reads as stock); a golden or orange wash (cliché); a shadow side crushed to black; a skin highlight blown to white; a rim or hot spot you notice before the face; a lamp or window in frame brighter than the face; a sun disc, lens flare or ring-light catchlights.
+11. **The light comes from somewhere and shapes the subject.** Hard or soft, it fits the beat and the place; soft light has a reason in the scene, like an overcast sky or bounce off a wall or floor. The subject, or the detail that matters, sits in directional light (side, rake, rim or back) and is the brightest thing in the frame, with a lit side and a shadow side that stays readable. If it's flat, it fails.
+12. **Red flags, fail:** flat light with no direction; high-key and evenly lit (reads as stock); a golden or orange wash (cliché); a shadow side crushed to black; a skin highlight blown to white; a rim or hot spot you notice before the face; a lamp or window in frame brighter than the face; a sun disc, lens flare or ring-light catchlights.
 13. **Judge light by the face, not the frame's color.** A cool industrial space can pass when the light is motivated and the face has range.
 14. **Grade.** The room neutral to warm-neutral; warmth in the skin. Never cool-blue, orange or golden.
 15. **Low-key, when chosen:** the room falls into deep shadow but the face stays clearly lit, with a catchlight. Fail a murky or crushed face.

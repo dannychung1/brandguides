@@ -26,7 +26,7 @@ People per beat: her alone with the idea; her plus 1 teammate, such as her manag
 
 ## How we look: 5 rules that hold in every beat
 
-1. **Light.** The professional: light her by accident: one real source plus the room’s own light, with the warmth in her skin and the room neutral. Her face falls from a lit side to a shadow side that never goes black, with no blown highlights, and she stays the brightest thing in the frame. The idea: her slides sit in a soft Agency Azul and Ready Rose glow on Gallery Grey or Base Blue, never brighter than she is.
+1. **Light.** The professional: light her by accident, to fit the beat and the place, hard or soft; soft light needs a reason in the scene, like an overcast sky or bounce off a wall. She always sits in directional light (side, rake, rim or back), never flat, with the warmth in her skin and the room neutral. Her face falls from a lit side to a shadow side that never goes black, with no blown highlights, and she stays the brightest thing in the frame. The idea: her slides sit in a soft Agency Azul and Ready Rose glow on Gallery Grey or Base Blue, never brighter than she is.
 2. **Real.** The professional: catch her mid-work, the way a documentary photographer would. Nobody poses. The idea: every slide is one she could build today, from a real industry with plausible numbers. Never a mock-up.
 3. **One focus.** The professional: hold 1 hero with room to breathe, eye line on a third. The idea: show 1 idea per frame, 1 slide sharp and everything else soft.
 4. **Depth.** The professional: the camera tells the story with them. Before the moment we sit slightly high and close, leaning in on their focus. During it we stay at eye level, the way a colleague in the room sees them, and after the win we drop slightly low for quiet stature. Every frame shoots past something real in the room, like a soft shoulder or glass, so we feel present. The idea: her slides layer in depth and run past the frame edge, so the work feels bigger than the frame.
@@ -49,11 +49,11 @@ Cast wide across role, age, geography, ability and body, so every professional s
 
 Light falls from the same side across every layer, from the window in the photo to the glow in the product. Early-morning light feels full of possibility; late-afternoon light feels relaxed and confident. The sun is never in frame, only its light.
 
-**On the person.** Lit by accident: one real source in the scene plus the ambient fill, landing on the person. Warmth in the skin, real dynamic range across the face, a shadow side that stays readable and never black, no blown highlights, a small uneven hot spot and a soft rim. The space a step darker, the background dimmer still.
+**On the person.** Lit by accident: real light, hard or soft to fit the beat and the place, landing from one side, raking across, or as a rim from behind. Soft light has a reason in the scene, like an overcast sky or bounce off a wall or floor. Never flat. Warmth in the skin, real dynamic range across the face, a shadow side that stays readable and never black, no blown highlights; a small uneven hot spot and a soft rim in hard light, a gentle fall-off in soft light. The space a step darker, the background dimmer still.
 
 **By time of day.** Morning is clean and cool-neutral, low from one side. Midday puts the space clearly in shadow with one bright shaft or doorway finding the person, and no window in frame. Late afternoon is low sun, clear rather than golden. Dusk is a lamp or shop window on the near side of the face. Mid to darker overall, but low-key only when the moment calls for it.
 
-**Never** high-key and evenly lit, never a golden or orange wash. The room stays neutral to warm-neutral; the warmth lives in the skin.
+**Never** flat, high-key or evenly lit, never a golden or orange wash. The room stays neutral to warm-neutral; the warmth lives in the skin.
 
 ## The story world
 

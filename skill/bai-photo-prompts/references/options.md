@@ -53,7 +53,7 @@ To steer the moment, choose the setting, style and age that fit the brief, and r
 **light:**
 - Mixed: window light plus practical lamps. The safe default.
 - Sun: warm, direct sun on the face.
-- Soft: even, overcast window light.
+- Soft: overcast or bounced window light from one side, a gentle fall-off across the face, never flat.
 - Backlit: rim light from behind, face still lit.
 - Low-key: a dim, quiet room 2 to 3 stops down, 1 warm key light on the face. Cinematic and serious. Good with Lobby and Elevator.
 
